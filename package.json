@@ -1,23 +1,18 @@
 {
-  "name": "homedock",
+  "name": "homedock-anthropic",
   "private": true,
-  "version": "1.0.0",
+  "version": "3.1.0",
   "type": "module",
-  "description": "家庭 / Homelab 服务导航面板：用 YAML / JSON / Markdown 管理内网、外网与端口类服务，支持搜索、网络范围筛选、暗色模式与一键复制 SSH/RDP 命令；零后端、纯静态，可托管到任意静态空间。",
+  "description": "HomeDock OS — 纯静态家庭服务导航，Anthropic 审美 macOS 视窗桌面端 + 独立移动端 Launcher，YAML 单一配置驱动，可部署到任意静态空间。",
   "keywords": [
     "dashboard",
     "homelab",
     "self-hosted",
     "home-server",
-    "nav",
+    "macos-ui",
     "static-site"
   ],
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/imashen/homedock"
-  },
-  "homepage": "https://github.com/imashen/homedock",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

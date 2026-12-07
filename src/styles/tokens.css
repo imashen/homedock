@@ -1,0 +1,110 @@
+/* ============================================================
+   Anthropic × macOS Design Tokens
+   Warm Alabaster Light / Obsidian Charcoal Dark
+   Restrained Terracotta Accent · Muted Architectural Glass
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+  --font-serif: 'Newsreader', Georgia, 'Songti SC', 'Noto Serif SC', 'STSong', serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SF Mono', 'JetBrains Mono', Menlo, ui-monospace, monospace;
+
+  /* Light Mode — Warm Alabaster */
+  --bg: #EFECE4;
+  --bg-elevated: #F8F6F0;
+  --surface: #FFFFFF;
+  --surface-hover: #FCFBF8;
+  --surface-recessed: #E7E2D7;
+  --surface-terminal: #F0EDE5;
+  --glass: rgba(248, 246, 240, 0.80);
+  --glass-sidebar: rgba(239, 236, 228, 0.72);
+  --glass-dock: rgba(252, 250, 246, 0.76);
+
+  --border: #E0D9CC;
+  --border-subtle: #EAE4D9;
+  --border-strong: #C4BBA9;
+
+  --ink: #141413;
+  --ink-secondary: #54524B;
+  --ink-muted: #858178;
+
+  /* Restrained Anthropic Terracotta */
+  --accent: #C86442;
+  --accent-hover: #B35333;
+  --accent-soft: rgba(200, 100, 66, 0.10);
+  --accent-border: rgba(200, 100, 66, 0.28);
+
+  /* Editorial Muted Status */
+  --status-online: #3B7A57;
+  --status-online-soft: rgba(59, 122, 87, 0.11);
+  --status-closed: #B84A39;
+  --status-closed-soft: rgba(184, 74, 57, 0.11);
+  --status-unknown: #B08030;
+  --status-unknown-soft: rgba(176, 128, 48, 0.12);
+
+  /* Muted Traffic Lights */
+  --tl-rest: #D2CBC0;
+  --tl-close: #CF6250;
+  --tl-min: #D6A54B;
+  --tl-max: #5F9E72;
+
+  /* Shadows & Motifs */
+  --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.05);
+  --shadow-window: 0 24px 64px -18px rgba(20, 20, 19, 0.20), 0 0 0 1px rgba(20, 20, 19, 0.06);
+  --shadow-window-idle: 0 12px 32px -14px rgba(20, 20, 19, 0.12), 0 0 0 1px rgba(20, 20, 19, 0.04);
+  --shadow-dock: 0 16px 40px -12px rgba(20, 20, 19, 0.18), 0 0 0 1px var(--border);
+  --shadow-modal: 0 28px 64px -16px rgba(20, 20, 19, 0.26), 0 0 0 1px var(--border);
+  --spotlight: rgba(200, 100, 66, 0.065);
+  --grain-opacity: 0.025;
+  --motif-stroke: rgba(20, 20, 19, 0.055);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111110;
+  --bg-elevated: #181715;
+  --surface: #1D1C1A;
+  --surface-hover: #242320;
+  --surface-recessed: #262521;
+  --surface-terminal: #161513;
+  --glass: rgba(25, 24, 22, 0.80);
+  --glass-sidebar: rgba(20, 19, 18, 0.78);
+  --glass-dock: rgba(29, 28, 26, 0.78);
+
+  --border: #2C2B27;
+  --border-subtle: #23221F;
+  --border-strong: #46433B;
+
+  --ink: #F2EFE9;
+  --ink-secondary: #A7A299;
+  --ink-muted: #706C64;
+
+  --accent: #D97757;
+  --accent-hover: #E58869;
+  --accent-soft: rgba(217, 119, 87, 0.14);
+  --accent-border: rgba(217, 119, 87, 0.35);
+
+  --status-online: #5FA87C;
+  --status-online-soft: rgba(95, 168, 124, 0.15);
+  --status-closed: #D96B5A;
+  --status-closed-soft: rgba(217, 107, 90, 0.15);
+  --status-unknown: #D4A24E;
+  --status-unknown-soft: rgba(212, 162, 78, 0.15);
+
+  --tl-rest: #3B3934;
+  --tl-close: #D96B5A;
+  --tl-min: #D4A24E;
+  --tl-max: #5FA87C;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-window: 0 32px 72px -14px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-window-idle: 0 16px 40px -14px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-dock: 0 20px 44px -10px rgba(0, 0, 0, 0.62), 0 0 0 1px var(--border-strong);
+  --shadow-modal: 0 32px 72px -12px rgba(0, 0, 0, 0.76), 0 0 0 1px var(--border-strong);
+  --spotlight: rgba(217, 119, 87, 0.09);
+  --grain-opacity: 0.032;
+  --motif-stroke: rgba(242, 239, 233, 0.055);
+}

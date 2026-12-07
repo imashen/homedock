@@ -1,0 +1,958 @@
+/* ============================================================
+   macOS Liquid Glass Theme Layer & Style Switcher Button
+   Activated via html[data-style='glass'] (Light & Dark)
+   ============================================================ */
+
+/* Base Style Switcher Button (minimal icon-only toggle) */
+.menubar-style-btn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), color 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
+}
+
+.menubar-style-btn:hover {
+  background: var(--surface-recessed);
+  color: var(--ink);
+}
+
+.menubar-style-btn.is-glass-active {
+  background: rgba(255, 255, 255, 0.56);
+  border-color: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme='dark'] .menubar-style-btn.is-glass-active {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 6px rgba(0, 0, 0, 0.28);
+}
+
+.mob-icon-btn.is-glass-active {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Ambient luminous orbs (hidden in classic paper mode) */
+.glass-ambient {
+  display: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glass-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(78px);
+  will-change: transform;
+  animation: orbDrift 26s ease-in-out infinite alternate;
+}
+
+.glass-orb-a {
+  width: 540px;
+  height: 540px;
+  top: -120px;
+  left: -80px;
+}
+
+.glass-orb-b {
+  width: 580px;
+  height: 580px;
+  top: 10%;
+  right: -140px;
+  animation-delay: -9s;
+  animation-duration: 32s;
+}
+
+.glass-orb-c {
+  width: 500px;
+  height: 500px;
+  bottom: -140px;
+  left: 28%;
+  animation-delay: -16s;
+  animation-duration: 28s;
+}
+
+@keyframes orbDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(38px, -24px, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-26px, 28px, 0) scale(0.96);
+  }
+}
+
+/* ============================================================
+   Liquid Glass — Light Tokens & Surfaces
+   ============================================================ */
+html[data-style='glass'] {
+  --bg: #E9EEF4;
+  --bg-elevated: rgba(255, 255, 255, 0.56);
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-hover: rgba(255, 255, 255, 0.88);
+  --surface-recessed: rgba(255, 255, 255, 0.38);
+  --surface-terminal: rgba(242, 245, 250, 0.56);
+  --glass: rgba(255, 255, 255, 0.46);
+  --glass-sidebar: rgba(255, 255, 255, 0.28);
+  --glass-dock: rgba(255, 255, 255, 0.44);
+
+  --border: rgba(255, 255, 255, 0.62);
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.88);
+
+  --ink: #12151B;
+  --ink-secondary: #434954;
+  --ink-muted: #6C7482;
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --shadow-window: 0 28px 68px -14px rgba(15, 23, 42, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.90),
+    inset 1px 0 0 rgba(255, 255, 255, 0.48),
+    0 0 0 1px rgba(15, 23, 42, 0.08);
+  --shadow-window-idle: 0 16px 40px -14px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 0 0 1px rgba(15, 23, 42, 0.06);
+  --shadow-dock: 0 18px 44px -10px rgba(15, 23, 42, 0.20),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.05),
+    0 0 0 1px rgba(255, 255, 255, 0.56);
+  --shadow-modal: 0 32px 72px -12px rgba(15, 23, 42, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 0 0 1px rgba(255, 255, 255, 0.56);
+  --grain-opacity: 0.014;
+  --motif-stroke: rgba(15, 23, 42, 0.055);
+}
+
+html[data-style='glass'][data-theme='dark'] {
+  --bg: #090C11;
+  --bg-elevated: rgba(34, 38, 46, 0.52);
+  --surface: rgba(42, 47, 56, 0.56);
+  --surface-hover: rgba(54, 60, 72, 0.72);
+  --surface-recessed: rgba(255, 255, 255, 0.07);
+  --surface-terminal: rgba(24, 27, 34, 0.62);
+  --glass: rgba(24, 27, 34, 0.50);
+  --glass-sidebar: rgba(18, 21, 27, 0.34);
+  --glass-dock: rgba(28, 32, 40, 0.52);
+
+  --border: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.24);
+
+  --ink: #F4F6FA;
+  --ink-secondary: #B4BCC9;
+  --ink-muted: #828A98;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --shadow-window: 0 32px 74px -12px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 1px 0 0 rgba(255, 255, 255, 0.10),
+    0 0 0 1px rgba(255, 255, 255, 0.14);
+  --shadow-window-idle: 0 18px 44px -14px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 0 1px rgba(255, 255, 255, 0.10);
+  --shadow-dock: 0 22px 48px -10px rgba(0, 0, 0, 0.64),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 0 0 1px rgba(255, 255, 255, 0.14);
+  --shadow-modal: 0 34px 76px -12px rgba(0, 0, 0, 0.76),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 0 1px rgba(255, 255, 255, 0.16);
+  --grain-opacity: 0.02;
+  --motif-stroke: rgba(255, 255, 255, 0.055);
+}
+
+/* Activate macOS Tahoe Wallpaper in glass mode */
+html[data-style='glass'] .desktop-wallpaper {
+  background-color: #d99f62;
+  background-image: url('/wallpaper-light.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+html[data-style='glass'][data-theme='dark'] .desktop-wallpaper {
+  background-color: #080b14;
+  background-image: url('/wallpaper-dark.png');
+}
+
+html[data-style='glass'] .glass-ambient,
+html[data-style='glass'] .wallpaper-svg {
+  display: none;
+}
+
+html[data-style='glass'] .wallpaper-watermark {
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.34);
+}
+
+html[data-style='glass'] .wallpaper-watermark .wallpaper-kicker,
+html[data-style='glass'] .wallpaper-watermark .wallpaper-headline {
+  color: rgba(255, 255, 255, 0.9);
+  opacity: 0.92;
+}
+
+html[data-style='glass'] .desktop-colophon a {
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.38);
+}
+
+/* Desktop MenuBar Clear Liquid Glass */
+html[data-style='glass'] .mac-menubar {
+  background: rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(22px) saturate(210%);
+  -webkit-backdrop-filter: blur(22px) saturate(210%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+}
+
+html[data-style='glass'][data-theme='dark'] .mac-menubar {
+  background: rgba(18, 22, 32, 0.34);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Liquid Glass Apple Menu Dropdown */
+html[data-style='glass'] .menubar-apple-btn:hover,
+html[data-style='glass'] .menubar-apple-btn.is-open,
+html[data-style='glass'] .menubar-app-btn:hover,
+html[data-style='glass'] .menubar-app-btn.is-open,
+html[data-style='glass'] .menubar-siri-btn:hover,
+html[data-style='glass'] .menubar-siri-btn.is-open,
+html[data-style='glass'] .menubar-cc-btn:hover,
+html[data-style='glass'] .menubar-cc-btn.is-open,
+html[data-style='glass'] .menubar-clock-btn:hover,
+html[data-style='glass'] .menubar-clock-btn.is-open {
+  background: rgba(255, 255, 255, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52);
+}
+
+html[data-style='glass'][data-theme='dark'] .menubar-apple-btn:hover,
+html[data-style='glass'][data-theme='dark'] .menubar-apple-btn.is-open,
+html[data-style='glass'][data-theme='dark'] .menubar-app-btn:hover,
+html[data-style='glass'][data-theme='dark'] .menubar-app-btn.is-open,
+html[data-style='glass'][data-theme='dark'] .menubar-siri-btn:hover,
+html[data-style='glass'][data-theme='dark'] .menubar-siri-btn.is-open,
+html[data-style='glass'][data-theme='dark'] .menubar-cc-btn:hover,
+html[data-style='glass'][data-theme='dark'] .menubar-cc-btn.is-open,
+html[data-style='glass'][data-theme='dark'] .menubar-clock-btn:hover,
+html[data-style='glass'][data-theme='dark'] .menubar-clock-btn.is-open {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+html[data-style='glass'] .menubar-dropdown {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 250, 254, 0.78) 100%);
+  backdrop-filter: blur(42px) saturate(220%);
+  -webkit-backdrop-filter: blur(42px) saturate(220%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 18px 42px -10px rgba(15, 23, 42, 0.30);
+  animation: glassReveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-style='glass'][data-theme='dark'] .menubar-dropdown {
+  background: linear-gradient(180deg, rgba(30, 35, 48, 0.90) 0%, rgba(20, 24, 34, 0.84) 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 22px 48px -10px rgba(0, 0, 0, 0.74);
+}
+
+html[data-style='glass'] .menubar-menu-item:hover {
+  background: rgba(40, 123, 240, 0.88);
+  color: #ffffff;
+}
+
+html[data-style='glass'] .menubar-menu-item:hover .menubar-menu-icon,
+html[data-style='glass'] .menubar-menu-item:hover .menubar-menu-kbd,
+html[data-style='glass'] .menubar-menu-item:hover .menubar-menu-sub {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+html[data-style='glass'] .menubar-menu-divider {
+  background: rgba(15, 23, 42, 0.10);
+}
+
+html[data-style='glass'][data-theme='dark'] .menubar-menu-divider {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Desktop MacWindow Clear Liquid Glass */
+html[data-style='glass'] .mac-window {
+  border-radius: 20px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.44) 100%);
+  backdrop-filter: blur(34px) saturate(210%);
+  -webkit-backdrop-filter: blur(34px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 28px 68px -14px rgba(15, 23, 42, 0.24);
+}
+
+html[data-style='glass'][data-theme='dark'] .mac-window {
+  background: linear-gradient(155deg, rgba(28, 32, 44, 0.60) 0%, rgba(18, 21, 30, 0.48) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+    0 32px 74px -12px rgba(0, 0, 0, 0.72);
+}
+
+html[data-style='glass'] .mac-window.is-terminal-win {
+  background: linear-gradient(155deg, rgba(24, 26, 32, 0.78) 0%, rgba(13, 15, 19, 0.68) 100%);
+  backdrop-filter: blur(36px) saturate(185%);
+  -webkit-backdrop-filter: blur(36px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 32px 74px -12px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+html[data-style='glass'] .mac-titlebar {
+  background: rgba(255, 255, 255, 0.26);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+html[data-style='glass'][data-theme='dark'] .mac-titlebar {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-style='glass'] .mac-window.is-terminal-win .mac-titlebar {
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+html[data-style='glass'] .finder-sidebar {
+  background: var(--glass-sidebar);
+  border-right: 1px solid var(--border-subtle);
+}
+
+html[data-style='glass'] .finder-toolbar {
+  background: rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+html[data-style='glass'][data-theme='dark'] .finder-toolbar {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* Inner Glass Cards & Radar Elements */
+html[data-style='glass'] .os-card,
+html[data-style='glass'] .radar-card,
+html[data-style='glass'] .radar-list,
+html[data-style='glass'] .radar-recent,
+html[data-style='glass'] .list-table {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+html[data-style='glass'][data-theme='dark'] .os-card,
+html[data-style='glass'][data-theme='dark'] .radar-card,
+html[data-style='glass'][data-theme='dark'] .radar-list,
+html[data-style='glass'][data-theme='dark'] .radar-recent,
+html[data-style='glass'][data-theme='dark'] .list-table {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+html[data-style='glass'] .os-card-link:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 22px -8px rgba(15, 23, 42, 0.14);
+}
+
+html[data-style='glass'][data-theme='dark'] .os-card-link:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 10px 26px -8px rgba(0, 0, 0, 0.45);
+}
+
+/* Clear Crystal Liquid Glass Dock */
+html[data-style='glass'] .mac-dock {
+  border-radius: 24px;
+  padding: 9px 15px 13px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.14) 100%);
+  backdrop-filter: blur(22px) saturate(220%) brightness(1.06);
+  -webkit-backdrop-filter: blur(22px) saturate(220%) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.54);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.75),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.24),
+    0 20px 48px -10px rgba(0, 0, 0, 0.30);
+}
+
+html[data-style='glass'][data-theme='dark'] .mac-dock {
+  background: linear-gradient(180deg, rgba(26, 30, 42, 0.42) 0%, rgba(16, 20, 30, 0.30) 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.26),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.35),
+    0 22px 50px -10px rgba(0, 0, 0, 0.65);
+}
+
+html[data-style='glass'] .dock-item:not(.dock-item-dark) {
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(245, 248, 252, 0.58) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 2px 8px rgba(15, 23, 42, 0.10);
+}
+
+html[data-style='glass'][data-theme='dark'] .dock-item:not(.dock-item-dark) {
+  background: linear-gradient(180deg, rgba(64, 70, 82, 0.68) 0%, rgba(38, 42, 50, 0.56) 100%);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 3px 10px rgba(0, 0, 0, 0.34);
+}
+
+/* Liquid Glass Spotlight */
+html[data-style='glass'] .palette-dialog {
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.78) 0%, rgba(246, 249, 254, 0.62) 100%);
+  backdrop-filter: blur(38px) saturate(200%);
+  -webkit-backdrop-filter: blur(38px) saturate(200%);
+}
+
+html[data-style='glass'][data-theme='dark'] .palette-dialog {
+  background: linear-gradient(160deg, rgba(36, 40, 48, 0.76) 0%, rgba(20, 23, 29, 0.64) 100%);
+}
+
+html[data-style='glass'] .palette-filters,
+html[data-style='glass'] .palette-footer {
+  background: rgba(255, 255, 255, 0.20);
+}
+
+html[data-style='glass'][data-theme='dark'] .palette-filters,
+html[data-style='glass'][data-theme='dark'] .palette-footer {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Mobile Liquid Glass Surfaces */
+html[data-style='glass'] .mobile-os {
+  background:
+    radial-gradient(ellipse at 3% 0%, rgba(150, 192, 243, 0.34), transparent 70%),
+    radial-gradient(ellipse at 100% 26%, rgba(202, 187, 231, 0.26), transparent 67%),
+    var(--bg);
+  background-size: 100% 46rem;
+  background-repeat: no-repeat;
+}
+
+html[data-style='glass'][data-theme='dark'] .mobile-os {
+  background-image:
+    radial-gradient(ellipse at 3% 0%, rgba(54, 92, 153, 0.27), transparent 70%),
+    radial-gradient(ellipse at 100% 26%, rgba(106, 73, 128, 0.19), transparent 67%);
+  background-color: var(--bg);
+}
+
+html[data-style='glass'] .mob-header,
+html[data-style='glass'] .mob-tabbar {
+  background: var(--glass);
+  backdrop-filter: blur(28px) saturate(195%);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+}
+
+html[data-style='glass'] .mob-bento-card,
+html[data-style='glass'] .mob-squircle-grid,
+html[data-style='glass'] .mob-inset-list,
+html[data-style='glass'] .mob-search-pill,
+html[data-style='glass'] .mob-recent-pill {
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.68), 0 4px 16px -6px rgba(15, 23, 42, 0.08);
+}
+
+html[data-style='glass'][data-theme='dark'] .mob-bento-card,
+html[data-style='glass'][data-theme='dark'] .mob-squircle-grid,
+html[data-style='glass'][data-theme='dark'] .mob-inset-list,
+html[data-style='glass'][data-theme='dark'] .mob-search-pill,
+html[data-style='glass'][data-theme='dark'] .mob-recent-pill {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 20px -6px rgba(0, 0, 0, 0.40);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-orb {
+    animation: none;
+  }
+}
+
+/* ===== macOS Tahoe Sky-Blue Folders & Liquid Glass Desktop Icons ===== */
+html[data-style='glass'] .desktop-icon-tile:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 12px 26px -14px rgba(15, 23, 42, 0.28);
+}
+
+html[data-style='glass'][data-theme='dark'] .desktop-icon-tile:hover {
+  background: rgba(28, 34, 52, 0.44);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 28px -12px rgba(0, 0, 0, 0.65);
+}
+
+html[data-style='glass'] .desktop-icon-tile.is-selected {
+  background: rgba(255, 255, 255, 0.34);
+  border-color: rgba(122, 214, 255, 0.82);
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 8px 22px -10px rgba(38, 146, 236, 0.38);
+}
+
+html[data-style='glass'][data-theme='dark'] .desktop-icon-tile.is-selected {
+  background: rgba(38, 62, 104, 0.54);
+  border-color: rgba(122, 214, 255, 0.56);
+}
+
+/* Authentic macOS Sky-Blue Folder with crisp white inner paper strip */
+html[data-style='glass'] .desktop-folder-wrap {
+  --folder-back: #34a8f4;
+  --folder-paper: rgba(255, 255, 255, 0.96);
+  --folder-front-top: #66c9ff;
+  --folder-front-bottom: #47b4f6;
+  --folder-stroke: rgba(255, 255, 255, 0.35);
+  --folder-highlight: rgba(255, 255, 255, 0.65);
+  --folder-emblem: rgba(10, 74, 134, 0.34);
+}
+
+html[data-style='glass'] .desktop-folder-svg {
+  filter: drop-shadow(0 8px 16px rgba(10, 42, 82, 0.26));
+}
+
+html[data-style='glass'] .desktop-icon-tile:hover .desktop-folder-svg {
+  filter: drop-shadow(0 12px 22px rgba(10, 42, 82, 0.34));
+}
+
+html[data-style='glass'][data-theme='dark'] .desktop-folder-wrap {
+  --folder-back: #2a8ad6;
+  --folder-paper: rgba(240, 246, 255, 0.9);
+  --folder-front-top: #56bcf8;
+  --folder-front-bottom: #3399e6;
+  --folder-stroke: rgba(255, 255, 255, 0.3);
+  --folder-highlight: rgba(255, 255, 255, 0.56);
+  --folder-emblem: rgba(6, 44, 88, 0.42);
+}
+
+html[data-style='glass'] .desktop-folder-emblem {
+  opacity: 1;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.42));
+}
+
+html[data-style='glass'] .desktop-folder-badge {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(255, 255, 255, 0.88);
+  color: #162436;
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 3px 8px -2px rgba(15, 23, 42, 0.26);
+}
+
+html[data-style='glass'][data-theme='dark'] .desktop-folder-badge {
+  background: rgba(18, 24, 38, 0.72);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #f4f6fa;
+}
+
+html[data-style='glass'] .desktop-app-squircle:not(.is-dark-term) {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.76) 0%,
+    rgba(241, 245, 255, 0.52) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 22px -10px rgba(15, 23, 42, 0.28);
+}
+
+html[data-style='glass'][data-theme='dark'] .desktop-app-squircle:not(.is-dark-term) {
+  background: linear-gradient(180deg, rgba(44, 52, 74, 0.64) 0%, rgba(28, 34, 50, 0.56) 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 12px 24px -10px rgba(0, 0, 0, 0.65);
+}
+
+html[data-style='glass'] .desktop-icon-label {
+  color: #ffffff;
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.58),
+    0 0 10px rgba(0, 0, 0, 0.24);
+}
+
+/* ===== Apple-Grade Liquid Glass Specular Optics & Spring Physics ===== */
+@keyframes glassReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.94);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+:where(html[data-style='glass'] .glass-surface) {
+  position: relative;
+}
+
+html[data-style='glass'] .glass-surface {
+  overflow: hidden;
+  backdrop-filter: blur(44px) saturate(225%) brightness(1.06);
+  -webkit-backdrop-filter: blur(44px) saturate(225%) brightness(1.06);
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease;
+}
+
+html[data-style='glass'] .glass-surface > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Cursor-tracking radial specular light bloom (replaces flat color hover jump) */
+html[data-style='glass'] .glass-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: radial-gradient(
+    155px circle at var(--gx, 50%) var(--gy, 15%),
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(255, 255, 255, 0.18) 38%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-style='glass'] .glass-surface:hover::before {
+  opacity: 1;
+}
+
+/* Directional prismatic specular rim highlight */
+html[data-style='glass'] .glass-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.28) 38%,
+    rgba(255, 255, 255, 0.08) 64%,
+    rgba(255, 255, 255, 0.68) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.84;
+  transition: opacity 280ms ease;
+}
+
+html[data-style='glass'] .glass-surface:hover::after {
+  opacity: 1;
+}
+
+html[data-style='glass'][data-theme='dark'] .glass-surface::before {
+  background: radial-gradient(
+    155px circle at var(--gx, 50%) var(--gy, 15%),
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(130, 185, 255, 0.10) 40%,
+    rgba(255, 255, 255, 0) 72%
+  );
+}
+
+html[data-style='glass'][data-theme='dark'] .glass-surface::after {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.10) 40%,
+    rgba(255, 255, 255, 0.03) 65%,
+    rgba(160, 205, 255, 0.28) 100%
+  );
+}
+
+/* ===== macOS Tahoe Liquid Glass Control Center ===== */
+html[data-style='glass'] .control-center {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  animation: glassReveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-style='glass'] .cc-pill,
+html[data-style='glass'] .cc-status-card,
+html[data-style='glass'] .cc-circle-btn,
+html[data-style='glass'] .cc-slider-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.26) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.20),
+    0 16px 34px -12px rgba(15, 23, 42, 0.24);
+}
+
+html[data-style='glass'] .cc-pill:hover {
+  transform: translateY(-1.5px) scale(1.022);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.90),
+    0 20px 38px -12px rgba(15, 23, 42, 0.30);
+}
+
+html[data-style='glass'] .cc-circle-btn:hover {
+  transform: translateY(-1.5px) scale(1.065);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.90),
+    0 20px 38px -12px rgba(15, 23, 42, 0.30);
+}
+
+html[data-style='glass'] .cc-pill:active {
+  transform: scale(0.96);
+  transition-duration: 110ms;
+}
+
+html[data-style='glass'] .cc-circle-btn:active {
+  transform: scale(0.92);
+  transition-duration: 110ms;
+}
+
+html[data-style='glass'] .cc-pill-badge,
+html[data-style='glass'] .cc-mini-btn {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(255, 255, 255, 0.90);
+  color: #162436;
+  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 220ms ease, box-shadow 260ms ease;
+}
+
+html[data-style='glass'] .cc-pill.is-on .cc-pill-badge,
+html[data-style='glass'] .cc-circle-btn.is-active {
+  background: linear-gradient(180deg, #4ba3ff 0%, #1d74ea 100%);
+  border-color: rgba(255, 255, 255, 0.72);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 6px 16px -2px rgba(29, 116, 234, 0.50);
+}
+
+html[data-style='glass'] .cc-pill.is-on:hover .cc-pill-badge {
+  transform: scale(1.08);
+}
+
+html[data-style='glass'] .cc-range-shell {
+  background: rgba(15, 23, 42, 0.14);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.14);
+}
+
+html[data-style='glass'] .cc-range-fill {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.96), #ffffff);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.65);
+}
+
+html[data-style='glass'][data-theme='dark'] .cc-pill,
+html[data-style='glass'][data-theme='dark'] .cc-status-card,
+html[data-style='glass'][data-theme='dark'] .cc-circle-btn,
+html[data-style='glass'][data-theme='dark'] .cc-slider-card {
+  background: linear-gradient(155deg, rgba(28, 34, 48, 0.62) 0%, rgba(18, 22, 34, 0.48) 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.30),
+    0 18px 38px -10px rgba(0, 0, 0, 0.68);
+}
+
+html[data-style='glass'][data-theme='dark'] .cc-pill:hover,
+html[data-style='glass'][data-theme='dark'] .cc-circle-btn:hover {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.32),
+    0 22px 44px -10px rgba(0, 0, 0, 0.78);
+}
+
+html[data-style='glass'][data-theme='dark'] .cc-pill-badge,
+html[data-style='glass'][data-theme='dark'] .cc-mini-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f4f6fa;
+}
+
+html[data-style='glass'][data-theme='dark'] .cc-range-shell {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* ===== Liquid Glass Clock Center & Multi-Engine Siri Search ===== */
+html[data-style='glass'] .clock-center {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  animation: glassReveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-style='glass'] .clk-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.32) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 16px 36px -10px rgba(15, 23, 42, 0.24);
+}
+
+html[data-style='glass'] .clk-lunar-pill,
+html[data-style='glass'] .clk-nav-btn,
+html[data-style='glass'] .clk-today-btn {
+  background: rgba(255, 255, 255, 0.74);
+  border-color: rgba(255, 255, 255, 0.88);
+}
+
+html[data-style='glass'] .clk-progress-track {
+  background: rgba(15, 23, 42, 0.12);
+}
+
+html[data-style='glass'] .clk-progress-fill {
+  background: linear-gradient(90deg, #429cf8, #1d74ea);
+}
+
+html[data-style='glass'][data-theme='dark'] .clk-card {
+  background: linear-gradient(155deg, rgba(28, 34, 48, 0.66) 0%, rgba(18, 22, 34, 0.54) 100%);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+    0 18px 38px -10px rgba(0, 0, 0, 0.68);
+}
+
+html[data-style='glass'][data-theme='dark'] .clk-lunar-pill,
+html[data-style='glass'][data-theme='dark'] .clk-nav-btn,
+html[data-style='glass'][data-theme='dark'] .clk-today-btn {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.20);
+  color: #f4f6fa;
+}
+
+html[data-style='glass'] .siri-search {
+  animation: glassReveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-style='glass'] .siri-search-shell {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(244, 248, 255, 0.56) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    0 0 0 1px rgba(102, 166, 255, 0.28),
+    0 16px 38px -8px rgba(79, 139, 255, 0.30),
+    0 8px 24px -8px rgba(177, 94, 255, 0.22);
+}
+
+html[data-style='glass'] .siri-engine-btn {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+html[data-style='glass'] .siri-engine-menu {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.56) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.90),
+    0 16px 34px -10px rgba(15, 23, 42, 0.24);
+}
+
+html[data-style='glass'] .siri-engine-option:hover {
+  background: rgba(255, 255, 255, 0.58);
+}
+
+html[data-style='glass'] .siri-engine-option.is-active {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(66, 156, 248, 0.72);
+}
+
+html[data-style='glass'] .siri-submit-btn {
+  background: linear-gradient(135deg, #4f8bff 0%, #9b5cff 55%, #ff4f9a 100%);
+  box-shadow: 0 4px 12px rgba(79, 139, 255, 0.42);
+}
+
+html[data-style='glass'] .siri-chip {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(255, 255, 255, 0.48);
+  color: #162436;
+}
+
+html[data-style='glass'] .siri-chip:hover {
+  transform: translateY(-1px) scale(1.03);
+}
+
+html[data-style='glass'] .siri-hint {
+  background: rgba(15, 20, 30, 0.28);
+  color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+html[data-style='glass'][data-theme='dark'] .siri-search-shell,
+html[data-style='glass'][data-theme='dark'] .siri-engine-menu {
+  background: linear-gradient(145deg, rgba(28, 34, 48, 0.78) 0%, rgba(18, 22, 34, 0.68) 100%);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+    0 0 0 1px rgba(114, 242, 255, 0.20),
+    0 18px 42px -10px rgba(0, 0, 0, 0.72);
+}
+
+html[data-style='glass'][data-theme='dark'] .siri-engine-btn {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.20);
+}
+
+html[data-style='glass'][data-theme='dark'] .siri-engine-option.is-active {
+  background: rgba(56, 114, 224, 0.34);
+  border-color: rgba(114, 200, 255, 0.65);
+}
+
+html[data-style='glass'][data-theme='dark'] .siri-chip {
+  background: rgba(34, 40, 56, 0.68);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f4f6fa;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-style='glass'] .control-center,
+  html[data-style='glass'] .clock-center,
+  html[data-style='glass'] .siri-search {
+    animation: menuPop 10ms linear both;
+  }
+  html[data-style='glass'] .glass-surface,
+  html[data-style='glass'] .glass-surface::before,
+  html[data-style='glass'] .glass-surface::after,
+  html[data-style='glass'] .cc-pill-badge {
+    transition: none;
+  }
+}

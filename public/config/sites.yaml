@@ -1,225 +1,243 @@
-# ============================================================
-#  服务导航 · 站点配置 (YAML) — 占位示例数据
-# ------------------------------------------------------------
-#  这是应用默认读取的配置文件。新增 / 修改服务后，
-#  在页面底部点「重新加载配置」即可生效（无需重启）。
+# ==============================================================================
+#  HomeDock OS · 静态站点配置文件 (YAML)
+# ------------------------------------------------------------------------------
+#  纯静态配置：修改本文件后，在桌面左上角菜单「重载配置」或移动端系统页点击
+#  「重载配置」即可立即生效，无需重启或重新构建。
 #
-#  ⚠️ 本文件为公开演示用的占位数据，不含任何真实主机地址、
-#     域名或凭证。请根据你的实际环境替换下方内容。
-#
-#  支持的字段：
-#    name        服务名称（必填）
-#    description 一句话说明
-#    category    分类名（决定卡片分组）
-#    scope       internal(内网) | external(外网) | both(通用)
-#    type        link(可点击) | info(仅展示端口，不可点击)
-#    url         可点击链接（link 类型必填）
-#    icon        emoji 图标
-#    host        主机地址（info 卡用，如 10.0.0.1）
-#    ports       端口清单，如 ["22 / SSH", "3389 / RDP"]
-#    status      online(在线) | closed(已关闭) | unknown(未知)
-#    note        备注
-#
-#  想用 JSON / Markdown 也可：把本文件删掉或改名，
-#  应用会自动改读同目录下的 sites.json 或 sites.md。
-# ============================================================
+#  结构说明：
+#    meta:   全局站点元信息（标题、副标题、主视觉文案、仓库与可选备案号）
+#    groups: 按分类编排的服务分组，每个分组可定义默认 scope（由组内条目继承）
+#      - name:  分类名称
+#        scope: 默认网络范围 internal(内网) | external(外网) | both(通用)
+#        items:
+#          - name:    服务名称（必填）
+#            desc:    一句话说明
+#            url:     访问地址（填写则自动视为链接卡片；省略则视为终端/端口卡片）
+#            host:    主机 IP/域名（终端卡片使用）
+#            ports:   端口标签列表，如 ["22 / SSH"]
+#            command: 自定义快捷复制命令（如 "ssh root@10.0.0.10"，省略时按端口自动推导）
+#            icon:    语义图标名或自定义 emoji
+#            scope:   可选，覆盖所属分组的默认 scope
+#            pinned:  可选，true 时固定到桌面端 Dock 与移动端常用直达
+#            status:  可选，online(默认) | closed(维护中) | unknown(待确认)
+#            tags:    可选，用于 ⌘K 服务索引检索的关键词数组
+#            note:    可选备注
+# ==============================================================================
 
-sites:
-  # ---------------- 网关与路由 ----------------
-  - name: 主路由示例
-    description: 全屋网络的总闸口——拨号、DHCP 与所有设备的进出流量都在此调度。
-    category: 网关与路由
+meta:
+  title: 家庭服务导航
+  subtitle: HOMEDOCK OS · NETBIRD MESH
+  headline: 家里的每一台设备，都从这一页出发。
+  description: 统一收纳内网基础设施、SSH/RDP 终端与外网自托管服务。连接私有组网之后，无论身在何处，访问路径保持一致。
+  repo: https://github.com/imashen/homedock
+  icp: ""
+
+groups:
+  - name: 网关与路由
     scope: internal
-    type: link
-    url: "https://example.com"
-    icon: "🛰️"
-    status: online
+    items:
+      - name: 全屋主路由 Gateway
+        desc: 全屋网络的总闸口——拨号、DHCP 与所有设备的进出流量都在此调度。
+        url: http://10.0.0.1
+        icon: router
+        tags: [router, gateway, dhcp]
 
-  - name: 无线 AP 示例
-    description: 与主路由协同的无线中枢，mesh 回程与信号覆盖一目了然。
-    category: 网关与路由
+      - name: 无线 Mesh 节点
+        desc: 与主路由协同的无线中枢，mesh 回程与信号覆盖一目了然。
+        url: http://10.0.0.2
+        icon: wifi
+        tags: [ap, mesh, wifi]
+
+  - name: 虚拟化与存储
     scope: internal
-    type: link
-    url: "https://example.com"
-    icon: "📡"
-    status: online
+    items:
+      - name: Proxmox VE
+        desc: PVE 宿主机管理台，虚拟机与容器在此编排、快照与迁移。
+        url: https://10.0.0.10:8006
+        icon: layers
+        pinned: true
+        tags: [proxmox, vm, lxc]
 
-  # ---------------- 虚拟化与存储 ----------------
-  - name: 虚拟化平台
-    description: 宿主机管理台，虚拟机与容器在此编排、快照与迁移。
-    category: 虚拟化与存储
+      - name: TrueNAS
+        desc: 家庭数据的中央仓库，SMB/NFS 共享、快照与冗余阵列尽在掌握。
+        url: http://10.0.0.11
+        icon: storage
+        pinned: true
+        tags: [nas, smb, zfs]
+
+      - name: 1Panel 面板
+        desc: 可视化的网站与运行环境管家，建站、备份与防火墙一键搞定。
+        url: http://10.0.0.12:3000
+        icon: panel
+        tags: [web, panel]
+
+      - name: Syncthing
+        desc: 去中心化的文件同步，多设备间静默互备、永不落地第三方。
+        url: http://10.0.0.15:8384
+        icon: sync
+        tags: [sync, p2p]
+
+      - name: Backrest
+        desc: Restic 备份的图形化控制台，快照、计划任务与恢复操作集中管理。
+        url: http://10.0.0.15:9898
+        icon: backup
+        tags: [restic, backup]
+
+  - name: 网络与安全
     scope: internal
-    type: link
-    url: "https://example.com"
-    icon: "🖥️"
-    status: online
+    items:
+      - name: AdGuard Home
+        desc: 全屋 DNS 中枢，拦截广告与追踪，还能按设备定制上网策略。
+        url: http://10.0.0.4
+        icon: shield
+        tags: [dns, adblock]
 
-  - name: 存储服务器
-    description: 数据的中央仓库，SMB/NFS 共享、快照与冗余阵列尽在掌握。
-    category: 虚拟化与存储
+      - name: ddns-go
+        desc: 把变动的公网 IP 实时绑定到域名，外网回家不再死记地址。
+        url: http://10.0.0.15:9876
+        icon: globe
+        tags: [ddns, domain]
+
+      - name: Portainer
+        desc: Docker 的可视化驾驶舱，镜像、容器与网络栈尽收眼底。
+        url: https://10.0.0.15:9443
+        icon: docker
+        tags: [docker, container]
+
+      - name: Wake-on-LAN
+        desc: 局域网远程唤醒入口，向指定设备发送 Magic Packet，让关机主机随叫随醒。
+        url: http://10.0.0.15:7777
+        icon: bolt
+        tags: [wol, power]
+
+      - name: WireGuard
+        desc: 家庭 VPN 管理入口，通过加密隧道安全接入内网。
+        url: http://10.0.0.15:51821
+        icon: vpn
+        tags: [vpn, tunnel]
+
+      - name: CrowdSec
+        desc: 基于众包情报的入侵防御，实时封禁恶意 IP 并展示攻击图谱。
+        url: http://10.0.0.15:9444
+        icon: radar
+        tags: [security, firewall, ids]
+
+  - name: 远程与端口
     scope: internal
-    type: link
-    url: "https://example.com"
-    icon: "🗄️"
-    status: online
+    items:
+      - name: PVE 终端
+        desc: 直连宿主机命令行，底层运维与排障的快通道。
+        host: 10.0.0.10
+        ports: ["22 / SSH"]
+        command: ssh root@10.0.0.10
+        icon: terminal
+        tags: [ssh, proxmox]
 
-  - name: 运维面板
-    description: 可视化的网站与运行环境管家，建站、备份与防火墙一键搞定。
-    category: 虚拟化与存储
-    scope: internal
-    type: link
-    url: "https://example.com"
-    icon: "🌐"
-    status: online
+      - name: Web 服务器终端
+        desc: 登录 Web 服务器终端，部署脚本与日志排查的入口。
+        host: 10.0.0.12
+        ports: ["22 / SSH"]
+        command: ssh root@10.0.0.12
+        icon: terminal
+        tags: [ssh, web]
 
-  - name: 文件同步
-    description: 去中心化的文件同步，多设备间静默互备、永不落地第三方。
-    category: 虚拟化与存储
-    scope: internal
-    type: link
-    url: "https://example.com"
-    icon: "🔁"
-    status: online
+      - name: Docker 服务器终端
+        desc: 登入 Docker 宿主机，手动编排容器、排查网络的第一现场。
+        host: 10.0.0.15
+        ports: ["22 / SSH"]
+        command: ssh root@10.0.0.15
+        icon: terminal
+        tags: [ssh, docker]
 
-  # ---------------- 网络与安全 ----------------
-  - name: DNS 过滤
-    description: 全屋 DNS 中枢，拦截广告与追踪，还能按设备定制上网策略。
-    category: 网络与安全
-    scope: internal
-    type: link
-    url: "https://example.com"
-    icon: "🛡️"
-    status: online
+      - name: Docker 自建服务终端
+        desc: 登录自建 Docker 服务主机，管理容器栈与日志排查。
+        host: 10.0.0.20
+        ports: ["22 / SSH"]
+        command: ssh root@10.0.0.20
+        icon: terminal
+        tags: [ssh, docker, selfhosted]
 
-  - name: 动态域名
-    description: 把变动的公网 IP 实时绑定到域名，外网回家不再死记地址。
-    category: 网络与安全
-    scope: internal
-    type: link
-    url: "https://example.com"
-    icon: "🌐"
-    status: online
+      - name: Windows 虚拟机
+        desc: 图形化远程桌面，跑 Windows 专属软件与轻量桌面的窗口。
+        host: 10.0.0.30
+        ports: ["3389 / RDP"]
+        command: mstsc /v:10.0.0.30:3389
+        icon: desktop
+        tags: [rdp, windows, vm]
 
-  - name: 容器管理
-    description: Docker 的可视化驾驶舱，镜像、容器与网络栈尽收眼底。
-    category: 网络与安全
-    scope: internal
-    type: link
-    url: "https://example.com"
-    icon: "🐳"
-    status: online
-
-  # ---------------- 远程与端口（仅提示，不可点击）----------------
-  - name: 宿主终端
-    description: 直连宿主机命令行，底层运维与排障的快通道。
-    category: 远程与端口
-    scope: internal
-    type: info
-    host: "10.0.0.3"
-    icon: "🔑"
-    ports: ["22 / SSH"]
-    status: online
-
-  - name: Web 服务器终端
-    description: 登录 Web 服务器终端，部署脚本与日志排查的入口。
-    category: 远程与端口
-    scope: internal
-    type: info
-    host: "10.0.0.6"
-    icon: "🔑"
-    ports: ["22 / SSH"]
-    status: online
-
-  - name: Docker 宿主机
-    description: 登入 Docker 宿主机，手动编排容器、排查网络的第一现场。
-    category: 远程与端口
-    scope: internal
-    type: info
-    host: "10.0.0.8"
-    icon: "🔑"
-    ports: ["22 / SSH"]
-    status: online
-
-  - name: 虚拟桌面
-    description: 图形化远程桌面，跑专属软件与轻量桌面的窗口。
-    category: 远程与端口
-    scope: internal
-    type: info
-    host: "10.0.0.16"
-    icon: "🪟"
-    ports: ["3389 / RDP"]
-    status: online
-
-  # ---------------- 个人站点 ----------------
-  - name: 博客示例
-    description: 记录思考与折腾的技术随笔，一处长期主义的数字花园。
-    category: 个人站点
+  - name: 个人站点
     scope: external
-    type: link
-    url: "https://example.com"
-    icon: "✍️"
-    status: online
+    items:
+      - name: 个人技术博客
+        desc: 记录思考与折腾的技术随笔，一处长期主义的数字花园。
+        url: https://blog.example.com
+        icon: pen
+        tags: [blog, notes]
 
-  - name: 随笔示例
-    description: 生活与碎碎念的另一处自留地，随手写、慢慢更。
-    category: 个人站点
-    scope: external
-    type: link
-    url: "https://example.com"
-    icon: "📝"
-    status: unknown
+      - name: 数字随笔站
+        desc: 生活与碎碎念的另一处自留地，随手写、慢慢更。
+        url: https://notes.example.com
+        icon: note
+        status: unknown
+        tags: [blog, life]
 
-  # ---------------- 媒体与工具 ----------------
-  - name: 照片库
-    description: 自托管的照片之家，原图备份、人脸相册与回忆时间线。
-    category: 媒体与工具
+  - name: 媒体与工具
     scope: external
-    type: link
-    url: "https://example.com"
-    icon: "📷"
-    status: online
+    items:
+      - name: 家庭记账看板
+        desc: 记录日常收支，查看账目与消费情况。
+        url: https://ledger.example.com
+        icon: ledger
+        tags: [finance, ledger]
 
-  - name: 音乐流媒体
-    description: 私有的音乐流媒体，把收藏变成随时随地的私人电台。
-    category: 媒体与工具
-    scope: external
-    type: link
-    url: "https://example.com"
-    icon: "🎵"
-    status: online
+      - name: Immich
+        desc: 自托管的照片之家，原图备份、人脸相册与回忆时间线。
+        url: https://photos.example.com
+        icon: photo
+        pinned: true
+        tags: [photos, backup]
 
-  - name: 密码保险箱
-    description: 自托管的密码保险箱，全平台同步，密钥只握在自己手里。
-    category: 媒体与工具
-    scope: external
-    type: link
-    url: "https://example.com"
-    icon: "🔐"
-    status: online
+      - name: Navidrome
+        desc: 私有的音乐流媒体，把收藏变成随时随地的私人电台。
+        url: https://music.example.com
+        icon: music
+        tags: [music, audio]
 
-  - name: 影音中枢
-    description: 家庭影音中枢，电影、剧集与直播随时推流到任意屏幕。
-    category: 媒体与工具
-    scope: external
-    type: link
-    url: "https://example.com"
-    icon: "🎬"
-    status: online
+      - name: Vaultwarden
+        desc: 自托管的密码保险箱，全平台同步，密钥只握在自己手里。
+        url: https://vault.example.com
+        icon: vault
+        tags: [password, bitwarden]
 
-  - name: 服务器探针
-    description: 实时盯梢各主机的 CPU、内存与网络，异常一眼可见。
-    category: 媒体与工具
-    scope: external
-    type: link
-    url: "https://example.com"
-    icon: "📊"
-    status: online
+      - name: Jellyfin
+        desc: 家庭影音中枢，电影、剧集与直播随时推流到任意屏幕。
+        url: https://media.example.com
+        icon: cinema
+        pinned: true
+        tags: [media, video, movie]
 
-  - name: 学习助手
-    description: AI 陪练式学习助手，当前临时停机维护中。
-    category: 媒体与工具
-    scope: external
-    type: link
-    url: "https://example.com"
-    icon: "🎓"
-    status: closed
+      - name: 服务器探针
+        desc: 实时盯梢各主机的 CPU、内存与网络，异常一眼可见。
+        url: https://status.example.com
+        icon: pulse
+        tags: [monitor, health, metrics]
+
+      - name: AI 学习助手
+        desc: 陪练式学习工作台，当前临时停机维护中。
+        url: https://learn.example.com
+        icon: school
+        status: closed
+        tags: [ai, study]
+
+      - name: API 中转面板
+        desc: 内部 API 额度转发与密钥统计控制台。
+        url: http://10.0.0.20:7863/panel
+        scope: internal
+        icon: api
+        tags: [ai, api, proxy]
+
+      - name: New API
+        desc: 聚合多家大模型的中转网关，统一密钥、额度与调用统计。
+        url: https://ai.example.com
+        icon: api
+        tags: [ai, llm, gateway]
