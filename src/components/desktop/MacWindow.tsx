@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type AnimationEvent, type PointerEvent, type ReactNode } from 'react'
-import type { WindowGeometry } from '../../types'
+import type { UiStyle, WindowGeometry } from '../../types'
+import { GLASS_TERMINAL_OPTICS, GLASS_WINDOW_OPTICS, notifyGlassHosts } from '../glassPresets'
+import { GlassCard, followGlass } from '../liquid-glass'
 
 interface MacWindowProps {
   title: string
   subtitle?: string
+  uiStyle: UiStyle
   geometry: WindowGeometry
   isActive: boolean
   variant?: 'default' | 'terminal'
@@ -22,6 +25,7 @@ interface MacWindowProps {
 export function MacWindow({
   title,
   subtitle,
+  uiStyle,
   geometry,
   isActive,
   variant = 'default',
@@ -38,6 +42,15 @@ export function MacWindow({
 }: MacWindowProps) {
   const [interacting, setInteracting] = useState(false)
   const [leaving, setLeaving] = useState<null | 'close' | 'minimize'>(null)
+  const winRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (uiStyle !== 'glass' || !geometry.open || geometry.minimized) return
+    const host = winRef.current?.querySelector('[data-glass-host]')
+    if (!host) return
+    host.dispatchEvent(new Event('glass-measure'))
+    followGlass(host)
+  }, [uiStyle, geometry.open, geometry.minimized, geometry.x, geometry.y, geometry.width, geometry.height, geometry.maximized])
 
   const dragState = useRef<{
     startX: number
@@ -127,6 +140,9 @@ export function MacWindow({
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId)
     }
+    if (uiStyle === 'glass') {
+      requestAnimationFrame(() => notifyGlassHosts())
+    }
   }
 
   const handleResizeDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -161,6 +177,9 @@ export function MacWindow({
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId)
     }
+    if (uiStyle === 'glass') {
+      requestAnimationFrame(() => notifyGlassHosts())
+    }
   }
 
   const style = geometry.maximized
@@ -186,19 +205,8 @@ export function MacWindow({
         ? ' is-leaving-minimize'
         : ''
 
-  return (
-    <section
-      className={`mac-window${isActive ? ' is-focused' : ''}${
-        variant === 'terminal' ? ' is-terminal-win' : ''
-      }${geometry.maximized ? ' is-maximized' : ''}${
-        interacting ? ' is-interacting' : ''
-      }${leavingClass}`}
-      style={style}
-      onMouseDown={onFocus}
-      onFocusCapture={onFocus}
-      onAnimationEnd={handleAnimationEnd}
-      aria-label={title}
-    >
+  const innerContent = (
+    <div className="mac-window-inner">
       <div
         className="mac-titlebar"
         onPointerDown={handlePointerDown}
@@ -252,6 +260,35 @@ export function MacWindow({
           onPointerCancel={handleResizeUp}
           aria-hidden="true"
         />
+      )}
+    </div>
+  )
+
+  return (
+    <section
+      ref={winRef}
+      className={`mac-window${isActive ? ' is-focused' : ''}${
+        variant === 'terminal' ? ' is-terminal-win' : ''
+      }${geometry.maximized ? ' is-maximized' : ''}${
+        interacting ? ' is-interacting' : ''
+      }${leavingClass}`}
+      style={style}
+      onMouseDown={onFocus}
+      onFocusCapture={onFocus}
+      onAnimationEnd={handleAnimationEnd}
+      aria-label={title}
+    >
+      {uiStyle === 'glass' ? (
+        <GlassCard
+          tint={variant === 'terminal' ? 0.72 : 0.54}
+          blur={9}
+          optics={variant === 'terminal' ? GLASS_TERMINAL_OPTICS : GLASS_WINDOW_OPTICS}
+          className="mac-window-glass w-full h-full rounded-[22px]"
+        >
+          {innerContent}
+        </GlassCard>
+      ) : (
+        innerContent
       )}
     </section>
   )

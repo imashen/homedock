@@ -1,13 +1,16 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { accessCommand, formatEndpoint } from '../config'
-import type { SiteMeta } from '../types'
+import type { SiteMeta, UiStyle } from '../types'
+import { GLASS_POPOVER_OPTICS } from './glassPresets'
 import { IndexIcon } from './IndexIcon'
+import { GlassCard } from './liquid-glass'
 import { ServiceIcon } from './ServiceIcon'
 
 type PaletteScope = 'all' | 'internal' | 'external' | 'info' | 'favorites'
 
 interface CommandPaletteProps {
   open: boolean
+  uiStyle: UiStyle
   sites: SiteMeta[]
   query: string
   favoriteIds: string[]
@@ -35,6 +38,7 @@ export function CommandPalette({ open, ...props }: CommandPaletteProps) {
 }
 
 function PaletteDialog({
+  uiStyle,
   sites,
   query,
   favoriteIds,
@@ -212,168 +216,188 @@ function PaletteDialog({
     }
   }
 
+  const dialogInner = (
+    <div className="palette-dialog-inner">
+      <div className="palette-input-row">
+        <span className="palette-input-icon">
+          <IndexIcon size={16} />
+        </span>
+        <input
+          ref={inputRef}
+          className="palette-input"
+          type="search"
+          value={query}
+          onChange={(event) => changeQuery(event.target.value)}
+          onKeyDown={handleSearchKeys}
+          aria-label="搜索服务"
+          aria-controls={resultsId}
+          aria-keyshortcuts="ArrowUp ArrowDown Enter Shift+Enter"
+          placeholder="搜索名称、IP、端口或标签…"
+          autoComplete="off"
+          spellCheck={false}
+        />
+        {query && (
+          <button type="button" className="palette-clear-btn" onClick={clearSearch}>
+            清空
+          </button>
+        )}
+        <button type="button" className="palette-close-btn" aria-label="关闭服务索引" title="关闭（Esc）" onClick={onClose}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <div className="palette-filters" role="group" aria-label="快速筛选">
+        {thumb && (
+          <span
+            className="palette-filter-thumb"
+            style={{
+              transform: `translate3d(${thumb.left}px, ${thumb.top}px, 0)`,
+              width: `${thumb.width}px`,
+              height: `${thumb.height}px`,
+            }}
+            aria-hidden="true"
+          />
+        )}
+        {PALETTE_SCOPES.map((item) => (
+          <button
+            key={item.key}
+            ref={(element) => { pillRefs.current[item.key] = element }}
+            type="button"
+            aria-pressed={scope === item.key}
+            className={`palette-filter-pill${scope === item.key ? ' is-active' : ''}`}
+            onClick={() => {
+              setScope(item.key)
+              resetSelection()
+            }}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="palette-results" id={resultsId}>
+        {matches.length === 0 ? (
+          <div className="palette-empty">
+            <p>{sites.length === 0
+              ? '当前没有可搜索的服务'
+              : scope === 'favorites' && favorites.size === 0
+                ? '点击服务旁的星标，即可加入收藏。'
+                : '未找到匹配的服务。可以调整关键词或筛选条件。'}</p>
+            {sites.length > 0 && (query || scope !== 'all') && (
+              <button type="button" className="palette-clear-btn" onClick={() => {
+                setScope('all')
+                clearSearch()
+              }}>
+                显示全部服务
+              </button>
+            )}
+          </div>
+        ) : (
+          <ul className="palette-list-inner" key={scope} ref={listRef} aria-label="匹配的服务">
+            {matches.map((match, index) => {
+              const { site, endpoint, command } = match
+              const selected = index === activeIndex
+              const favorite = favorites.has(site.id)
+              const action = site.type === 'link' && site.url
+                ? '打开'
+                : command ? '复制命令' : site.host ? '复制地址' : null
+              const selectItem = () => {
+                setSelectedIndex(index)
+                setAnnounceSelection(false)
+              }
+              return (
+                <li
+                  key={match.key}
+                  className={`palette-item${selected ? ' is-selected' : ''}`}
+                  onMouseMove={selectItem}
+                  onFocus={selectItem}
+                >
+                  <button type="button" className="palette-item-action" disabled={!action} onClick={() => executeSite(match)}>
+                    <span className="palette-item-left">
+                      <span className="card-icon-box">
+                        <ServiceIcon site={site} size={16} />
+                      </span>
+                      <span className="palette-item-text">
+                        <span className="palette-item-name">{site.name}</span>
+                        <span className="palette-item-sub">
+                          {[site.category, site.description].filter(Boolean).join(' · ')}
+                        </span>
+                      </span>
+                    </span>
+                    <span className="palette-item-right">
+                      {endpoint && <span className="palette-item-host" title={endpoint}>{endpoint}</span>}
+                      <span className="scope-pill">{action ?? '无入口'}</span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="palette-favorite-btn"
+                    aria-pressed={favorite}
+                    aria-label={`收藏 ${site.name}`}
+                    title={favorite ? '取消收藏' : '加入收藏'}
+                    onClick={() => {
+                      if (scope === 'favorites') inputRef.current?.focus({ preventScroll: true })
+                      onToggleFavorite(site.id)
+                    }}
+                  >
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m12 3.5 2.65 5.4 5.95.86-4.3 4.18 1.02 5.91L12 17.08l-5.32 2.77 1.02-5.91-4.3-4.18 5.95-.86L12 3.5Z" />
+                    </svg>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
+
+      <div className="palette-footer">
+        <div className="palette-hints" aria-hidden="true">
+          <span className="palette-hint"><kbd className="kbd-badge">↑</kbd><kbd className="kbd-badge">↓</kbd> 选择</span>
+          <span className="palette-hint"><kbd className="kbd-badge">↵</kbd> 执行</span>
+          <span className="palette-hint"><kbd className="kbd-badge">Shift</kbd><kbd className="kbd-badge">↵</kbd> 收藏</span>
+        </div>
+        <span role="status">共 {matches.length} 项匹配</span>
+        <span className="palette-announcement" role="status">
+          {announceSelection && activeMatch ? `当前选择：${activeMatch.site.name}` : ''}
+        </span>
+      </div>
+    </div>
+  )
+
   return (
     <div
       className="palette-backdrop"
       ref={backdropRef}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
     >
-      <div
-        className="palette-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-label="服务索引"
-        onKeyDown={handleDialogKeys}
-      >
-        <div className="palette-input-row">
-          <span className="palette-input-icon">
-            <IndexIcon size={16} />
-          </span>
-          <input
-            ref={inputRef}
-            className="palette-input"
-            type="search"
-            value={query}
-            onChange={(event) => changeQuery(event.target.value)}
-            onKeyDown={handleSearchKeys}
-            aria-label="搜索服务"
-            aria-controls={resultsId}
-            aria-keyshortcuts="ArrowUp ArrowDown Enter Shift+Enter"
-            placeholder="搜索名称、IP、端口或标签…"
-            autoComplete="off"
-            spellCheck={false}
-          />
-          {query && (
-            <button type="button" className="palette-clear-btn" onClick={clearSearch}>
-              清空
-            </button>
-          )}
-          <button type="button" className="palette-close-btn" aria-label="关闭服务索引" title="关闭（Esc）" onClick={onClose}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
-          </button>
+      <div data-glass-skip="" className="palette-scrim" aria-hidden="true" onClick={onClose} />
+      {uiStyle === 'glass' ? (
+        <GlassCard
+          optics={GLASS_POPOVER_OPTICS}
+          data-glass-skip=""
+          tint={0.64}
+          blur={11}
+          role="dialog"
+          aria-modal="true"
+          aria-label="服务索引"
+          onKeyDown={handleDialogKeys}
+          className="palette-dialog palette-glass-dialog rounded-[24px]"
+        >
+          {dialogInner}
+        </GlassCard>
+      ) : (
+        <div
+          className="palette-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-label="服务索引"
+          onKeyDown={handleDialogKeys}
+        >
+          {dialogInner}
         </div>
-
-        <div className="palette-filters" role="group" aria-label="快速筛选">
-          {thumb && (
-            <span
-              className="palette-filter-thumb"
-              style={{
-                transform: `translate3d(${thumb.left}px, ${thumb.top}px, 0)`,
-                width: `${thumb.width}px`,
-                height: `${thumb.height}px`,
-              }}
-              aria-hidden="true"
-            />
-          )}
-          {PALETTE_SCOPES.map((item) => (
-            <button
-              key={item.key}
-              ref={(element) => { pillRefs.current[item.key] = element }}
-              type="button"
-              aria-pressed={scope === item.key}
-              className={`palette-filter-pill${scope === item.key ? ' is-active' : ''}`}
-              onClick={() => {
-                setScope(item.key)
-                resetSelection()
-              }}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="palette-results" id={resultsId}>
-          {matches.length === 0 ? (
-            <div className="palette-empty">
-              <p>{sites.length === 0
-                ? '当前没有可搜索的服务'
-                : scope === 'favorites' && favorites.size === 0
-                  ? '点击服务旁的星标，即可加入收藏。'
-                  : '未找到匹配的服务。可以调整关键词或筛选条件。'}</p>
-              {sites.length > 0 && (query || scope !== 'all') && (
-                <button type="button" className="palette-clear-btn" onClick={() => {
-                  setScope('all')
-                  clearSearch()
-                }}>
-                  显示全部服务
-                </button>
-              )}
-            </div>
-          ) : (
-            <ul className="palette-list-inner" key={scope} ref={listRef} aria-label="匹配的服务">
-              {matches.map((match, index) => {
-                const { site, endpoint, command } = match
-                const selected = index === activeIndex
-                const favorite = favorites.has(site.id)
-                const action = site.type === 'link' && site.url
-                  ? '打开'
-                  : command ? '复制命令' : site.host ? '复制地址' : null
-                const selectItem = () => {
-                  setSelectedIndex(index)
-                  setAnnounceSelection(false)
-                }
-                return (
-                  <li
-                    key={match.key}
-                    className={`palette-item${selected ? ' is-selected' : ''}`}
-                    onMouseMove={selectItem}
-                    onFocus={selectItem}
-                  >
-                    <button type="button" className="palette-item-action" disabled={!action} onClick={() => executeSite(match)}>
-                      <span className="palette-item-left">
-                        <span className="card-icon-box">
-                          <ServiceIcon site={site} size={16} />
-                        </span>
-                        <span className="palette-item-text">
-                          <span className="palette-item-name">{site.name}</span>
-                          <span className="palette-item-sub">
-                            {[site.category, site.description].filter(Boolean).join(' · ')}
-                          </span>
-                        </span>
-                      </span>
-                      <span className="palette-item-right">
-                        {endpoint && <span className="palette-item-host" title={endpoint}>{endpoint}</span>}
-                        <span className="scope-pill">{action ?? '无入口'}</span>
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      className="palette-favorite-btn"
-                      aria-pressed={favorite}
-                      aria-label={`收藏 ${site.name}`}
-                      title={favorite ? '取消收藏' : '加入收藏'}
-                      onClick={() => {
-                        if (scope === 'favorites') inputRef.current?.focus({ preventScroll: true })
-                        onToggleFavorite(site.id)
-                      }}
-                    >
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" aria-hidden="true">
-                        <path d="m12 3.5 2.65 5.4 5.95.86-4.3 4.18 1.02 5.91L12 17.08l-5.32 2.77 1.02-5.91-4.3-4.18 5.95-.86L12 3.5Z" />
-                      </svg>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </div>
-
-        <div className="palette-footer">
-          <div className="palette-hints" aria-hidden="true">
-            <span className="palette-hint"><kbd className="kbd-badge">↑</kbd><kbd className="kbd-badge">↓</kbd> 选择</span>
-            <span className="palette-hint"><kbd className="kbd-badge">↵</kbd> 执行</span>
-            <span className="palette-hint"><kbd className="kbd-badge">Shift</kbd><kbd className="kbd-badge">↵</kbd> 收藏</span>
-          </div>
-          <span role="status">共 {matches.length} 项匹配</span>
-          <span className="palette-announcement" role="status">
-            {announceSelection && activeMatch ? `当前选择：${activeMatch.site.name}` : ''}
-          </span>
-        </div>
-      </div>
+      )}
     </div>
   )
 }

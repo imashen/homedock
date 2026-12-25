@@ -1,5 +1,5 @@
 {
-  "name": "homedock-anthropic",
+  "name": "homedock",
   "private": true,
   "version": "3.1.0",
   "type": "module",
@@ -13,21 +13,30 @@
     "static-site"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/imashen/homedock"
+  },
+  "homepage": "https://github.com/imashen/homedock",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
     "js-yaml": "^4.1.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/js-yaml": "^4.0.9",
-    "@types/react": "^18.3.5",
-    "@types/react-dom": "^18.3.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.3.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.6.2",
     "vite": "^5.4.8"
   }

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { accessCommand, formatEndpoint } from '../../config'
 import type { FilterMode, SidebarFilter, SiteMeta, UiStyle, WindowId } from '../../types'
-import { onGlassPointerMove } from '../../utils/glassSpecular'
+import { GLASS_MENUBAR_PROPS, GLASS_POPOVER_OPTICS } from '../glassPresets'
 import { IndexIcon } from '../IndexIcon'
+import { GlassCard, GlassLayer } from '../liquid-glass'
 import { LiveClock } from '../LiveClock'
 import { ServiceIcon } from '../ServiceIcon'
 import { StyleIcon } from '../StyleIcon'
@@ -163,6 +164,11 @@ export function MenuBar({
 
   return (
     <header className="mac-menubar">
+      {uiStyle === 'glass' && (
+        <div className="menubar-glass-bg" data-glass-host="" aria-hidden="true">
+          <GlassLayer {...GLASS_MENUBAR_PROPS} />
+        </div>
+      )}
       <div className="menubar-left">
         <div className="menubar-apple-wrap" ref={appleWrapRef}>
           <button
@@ -185,127 +191,249 @@ export function MenuBar({
             </svg>
           </button>
 
-          {openMenu === 'apple' && (
-            <div
-              className="menubar-dropdown glass-surface"
-              role="menu"
-              aria-label={`${title} 系统菜单`}
-              onPointerMove={onGlassPointerMove}
-            >
-              <button
-                type="button"
-                role="menuitem"
-                className="menubar-menu-item"
-                onClick={() => runAndClose(onReload)}
-                disabled={reloading}
+          {openMenu === 'apple' &&
+            (uiStyle === 'glass' ? (
+              <GlassCard
+                optics={GLASS_POPOVER_OPTICS}
+                tint={0.56}
+                blur={10}
+                role="menu"
+                aria-label={`${title} 系统菜单`}
+                className="menubar-dropdown menubar-glass-dropdown rounded-[18px]"
               >
-                <span className="menubar-menu-icon" aria-hidden="true">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-                    <polyline points="21 3 21 9 15 9" />
-                  </svg>
-                </span>
-                <span>{reloading ? '同步配置中…' : '重载配置'}</span>
-              </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menubar-menu-item"
+                  onClick={() => runAndClose(onReload)}
+                  disabled={reloading}
+                >
+                  <span className="menubar-menu-icon" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                      <polyline points="21 3 21 9 15 9" />
+                    </svg>
+                  </span>
+                  <span>{reloading ? '同步配置中…' : '重载配置'}</span>
+                </button>
 
-              <button
-                type="button"
-                role="menuitem"
-                className="menubar-menu-item"
-                onClick={() => runAndClose(onArrangeWindows)}
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menubar-menu-item"
+                  onClick={() => runAndClose(onArrangeWindows)}
+                >
+                  <span className="menubar-menu-icon" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="4" width="8" height="7" rx="1.5" />
+                      <rect x="13" y="4" width="8" height="16" rx="1.5" />
+                      <rect x="3" y="13" width="8" height="7" rx="1.5" />
+                    </svg>
+                  </span>
+                  <span>整理窗口</span>
+                </button>
+
+                <div className="menubar-menu-divider" role="separator" />
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menubar-menu-item"
+                  onClick={() => runAndClose(() => onOpenWindow('finder'))}
+                >
+                  <span className="menubar-menu-icon" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    </svg>
+                  </span>
+                  <span>服务中枢</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menubar-menu-item"
+                  onClick={() => runAndClose(() => onOpenWindow('terminal'))}
+                >
+                  <span className="menubar-menu-icon" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="4 17 10 11 4 5" />
+                      <line x1="12" y1="19" x2="20" y2="19" />
+                    </svg>
+                  </span>
+                  <span>终端控制台</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menubar-menu-item"
+                  onClick={() => runAndClose(() => onOpenWindow('radar'))}
+                >
+                  <span className="menubar-menu-icon" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </span>
+                  <span>连通雷达</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menubar-menu-item"
+                  onClick={() => runAndClose(onOpenPalette)}
+                >
+                  <span className="menubar-menu-icon" aria-hidden="true">
+                    <IndexIcon size={13} />
+                  </span>
+                  <span>服务索引…</span>
+                  <kbd className="menubar-menu-kbd">⌘K</kbd>
+                </button>
+
+                {repo && (
+                  <>
+                    <div className="menubar-menu-divider" role="separator" />
+                    <a
+                      role="menuitem"
+                      className="menubar-menu-item"
+                      href={repo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setOpenMenu('none')}
+                    >
+                      <span className="menubar-menu-icon" aria-hidden="true">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+                        </svg>
+                      </span>
+                      <span>GitHub 仓库</span>
+                      <span className="menubar-menu-kbd">↗</span>
+                    </a>
+                  </>
+                )}
+              </GlassCard>
+            ) : (
+              <div
+                className="menubar-dropdown"
+                role="menu"
+                aria-label={`${title} 系统菜单`}
               >
-                <span className="menubar-menu-icon" aria-hidden="true">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="4" width="8" height="7" rx="1.5" />
-                    <rect x="13" y="4" width="8" height="16" rx="1.5" />
-                    <rect x="3" y="13" width="8" height="7" rx="1.5" />
-                  </svg>
-                </span>
-                <span>整理窗口</span>
-              </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menubar-menu-item"
+                  onClick={() => runAndClose(onReload)}
+                  disabled={reloading}
+                >
+                  <span className="menubar-menu-icon" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                      <polyline points="21 3 21 9 15 9" />
+                    </svg>
+                  </span>
+                  <span>{reloading ? '同步配置中…' : '重载配置'}</span>
+                </button>
 
-              <div className="menubar-menu-divider" role="separator" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menubar-menu-item"
+                  onClick={() => runAndClose(onArrangeWindows)}
+                >
+                  <span className="menubar-menu-icon" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="4" width="8" height="7" rx="1.5" />
+                      <rect x="13" y="4" width="8" height="16" rx="1.5" />
+                      <rect x="3" y="13" width="8" height="7" rx="1.5" />
+                    </svg>
+                  </span>
+                  <span>整理窗口</span>
+                </button>
 
-              <button
-                type="button"
-                role="menuitem"
-                className="menubar-menu-item"
-                onClick={() => runAndClose(() => onOpenWindow('finder'))}
-              >
-                <span className="menubar-menu-icon" aria-hidden="true">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                  </svg>
-                </span>
-                <span>服务中枢</span>
-              </button>
+                <div className="menubar-menu-divider" role="separator" />
 
-              <button
-                type="button"
-                role="menuitem"
-                className="menubar-menu-item"
-                onClick={() => runAndClose(() => onOpenWindow('terminal'))}
-              >
-                <span className="menubar-menu-icon" aria-hidden="true">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="4 17 10 11 4 5" />
-                    <line x1="12" y1="19" x2="20" y2="19" />
-                  </svg>
-                </span>
-                <span>终端控制台</span>
-              </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menubar-menu-item"
+                  onClick={() => runAndClose(() => onOpenWindow('finder'))}
+                >
+                  <span className="menubar-menu-icon" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    </svg>
+                  </span>
+                  <span>服务中枢</span>
+                </button>
 
-              <button
-                type="button"
-                role="menuitem"
-                className="menubar-menu-item"
-                onClick={() => runAndClose(() => onOpenWindow('radar'))}
-              >
-                <span className="menubar-menu-icon" aria-hidden="true">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="8.5" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                </span>
-                <span>连通雷达</span>
-              </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menubar-menu-item"
+                  onClick={() => runAndClose(() => onOpenWindow('terminal'))}
+                >
+                  <span className="menubar-menu-icon" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="4 17 10 11 4 5" />
+                      <line x1="12" y1="19" x2="20" y2="19" />
+                    </svg>
+                  </span>
+                  <span>终端控制台</span>
+                </button>
 
-              <button
-                type="button"
-                role="menuitem"
-                className="menubar-menu-item"
-                onClick={() => runAndClose(onOpenPalette)}
-              >
-                <span className="menubar-menu-icon" aria-hidden="true">
-                  <IndexIcon size={13} />
-                </span>
-                <span>服务索引…</span>
-                <kbd className="menubar-menu-kbd">⌘K</kbd>
-              </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menubar-menu-item"
+                  onClick={() => runAndClose(() => onOpenWindow('radar'))}
+                >
+                  <span className="menubar-menu-icon" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="8.5" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </span>
+                  <span>连通雷达</span>
+                </button>
 
-              {repo && (
-                <>
-                  <div className="menubar-menu-divider" role="separator" />
-                  <a
-                    role="menuitem"
-                    className="menubar-menu-item"
-                    href={repo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setOpenMenu('none')}
-                  >
-                    <span className="menubar-menu-icon" aria-hidden="true">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-                      </svg>
-                    </span>
-                    <span>GitHub 仓库</span>
-                    <span className="menubar-menu-kbd">↗</span>
-                  </a>
-                </>
-              )}
-            </div>
-          )}
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menubar-menu-item"
+                  onClick={() => runAndClose(onOpenPalette)}
+                >
+                  <span className="menubar-menu-icon" aria-hidden="true">
+                    <IndexIcon size={13} />
+                  </span>
+                  <span>服务索引…</span>
+                  <kbd className="menubar-menu-kbd">⌘K</kbd>
+                </button>
+
+                {repo && (
+                  <>
+                    <div className="menubar-menu-divider" role="separator" />
+                    <a
+                      role="menuitem"
+                      className="menubar-menu-item"
+                      href={repo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setOpenMenu('none')}
+                    >
+                      <span className="menubar-menu-icon" aria-hidden="true">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+                        </svg>
+                      </span>
+                      <span>GitHub 仓库</span>
+                      <span className="menubar-menu-kbd">↗</span>
+                    </a>
+                  </>
+                )}
+              </div>
+            ))}
         </div>
 
         <div className="menubar-app-wrap" ref={appWrapRef}>
@@ -324,97 +452,40 @@ export function MenuBar({
             {activeAppName}
           </button>
 
-          {openMenu === 'app' && (
-            <div
-              className="menubar-dropdown menubar-app-dropdown glass-surface"
-              role="menu"
-              aria-label={`${activeAppName} 菜单`}
-              onPointerMove={onGlassPointerMove}
-            >
-              {activeAppId === 'radar' && (
-                <>
-                  <div className="menubar-menu-section">
-                    连通状态 · 可达 {reachSummary.up} · 不可达 {reachSummary.down}
-                    {reachSummary.avgMs !== null ? ` · ${reachSummary.avgMs}ms` : ''}
-                  </div>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="menubar-menu-item"
-                    disabled={reachSummary.running}
-                    onClick={() => runAndClose(onRescanRadar)}
-                  >
-                    <span className="menubar-menu-icon" aria-hidden="true">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="8.5" />
-                        <path d="M12 12 17.5 6.5" />
-                      </svg>
-                    </span>
-                    <span className="menubar-menu-item-label">
-                      {reachSummary.running ? '正在探测…' : '立即重新探测'}
-                    </span>
-                  </button>
+          {openMenu === 'app' && (() => {
+            const appMenuBody = (
+              <>
+                {activeAppId === 'radar' && (
+                  <>
+                    <div className="menubar-menu-section">
+                      连通状态 · 可达 {reachSummary.up} · 不可达 {reachSummary.down}
+                      {reachSummary.avgMs !== null ? ` · ${reachSummary.avgMs}ms` : ''}
+                    </div>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="menubar-menu-item"
+                      disabled={reachSummary.running}
+                      onClick={() => runAndClose(onRescanRadar)}
+                    >
+                      <span className="menubar-menu-icon" aria-hidden="true">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="8.5" />
+                          <path d="M12 12 17.5 6.5" />
+                        </svg>
+                      </span>
+                      <span className="menubar-menu-item-label">
+                        {reachSummary.running ? '正在探测…' : '立即重新探测'}
+                      </span>
+                    </button>
 
-                  {radarQuickSites.length > 0 && (
-                    <>
-                      <div className="menubar-menu-divider" role="separator" />
-                      <div className="menubar-menu-section">
-                        {recentSites.length > 0 ? '最近访问' : '常用服务'}
-                      </div>
-                      {radarQuickSites.map((s) => (
-                        <a
-                          key={s.id}
-                          role="menuitem"
-                          className="menubar-menu-item"
-                          href={s.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => setOpenMenu('none')}
-                        >
-                          <span className="menubar-menu-icon" aria-hidden="true">
-                            <ServiceIcon site={s} size={13} />
-                          </span>
-                          <span className="menubar-menu-item-label">{s.name}</span>
-                          <span className="menubar-menu-sub">{formatEndpoint(s)}</span>
-                        </a>
-                      ))}
-                    </>
-                  )}
-
-                  <div className="menubar-menu-divider" role="separator" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="menubar-menu-item"
-                    onClick={() => runAndClose(() => onMinimizeWindow('radar'))}
-                  >
-                    <span className="menubar-menu-item-label">隐藏 连通雷达</span>
-                    <kbd className="menubar-menu-kbd">⌘H</kbd>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="menubar-menu-item"
-                    onClick={() => runAndClose(() => onCloseWindow('radar'))}
-                  >
-                    <span className="menubar-menu-item-label">关闭 连通雷达</span>
-                    <kbd className="menubar-menu-kbd">⌘W</kbd>
-                  </button>
-                </>
-              )}
-
-              {activeAppId === 'finder' && (
-                <>
-                  {finderPreview.mode === 'items' && finderSidebar.kind === 'category' ? (
-                    <>
-                      <div className="menubar-menu-section">
-                        {finderSidebar.name}
-                        {finderPreview.total > finderPreview.items.length
-                          ? `（前 ${finderPreview.items.length} / ${finderPreview.total} 项）`
-                          : `（${finderPreview.total} 项）`}
-                      </div>
-                      {finderPreview.items.map((s) =>
-                        s.type === 'link' && s.url ? (
+                    {radarQuickSites.length > 0 && (
+                      <>
+                        <div className="menubar-menu-divider" role="separator" />
+                        <div className="menubar-menu-section">
+                          {recentSites.length > 0 ? '最近访问' : '常用服务'}
+                        </div>
+                        {radarQuickSites.map((s) => (
                           <a
                             key={s.id}
                             role="menuitem"
@@ -430,172 +501,246 @@ export function MenuBar({
                             <span className="menubar-menu-item-label">{s.name}</span>
                             <span className="menubar-menu-sub">{formatEndpoint(s)}</span>
                           </a>
-                        ) : (
-                          <button
-                            key={s.id}
-                            type="button"
-                            role="menuitem"
-                            className="menubar-menu-item"
-                            onClick={() =>
-                              runAndClose(() =>
-                                onCopy(accessCommand(s) ?? s.host ?? s.name, s.name),
-                              )
-                            }
-                          >
-                            <span className="menubar-menu-icon" aria-hidden="true">
-                              <ServiceIcon site={s} size={13} />
-                            </span>
-                            <span className="menubar-menu-item-label">{s.name}</span>
-                            <span className="menubar-menu-sub">{s.host ?? '复制命令'}</span>
-                          </button>
-                        ),
-                      )}
-                      <div className="menubar-menu-divider" role="separator" />
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="menubar-menu-item"
-                        onClick={() => runAndClose(onShowAllFinder)}
-                      >
-                        <span className="menubar-menu-item-label">查看全部服务节点</span>
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <div className="menubar-menu-section">服务目录</div>
-                      {finderPreview.mode === 'categories' &&
-                        finderPreview.categories.slice(0, 7).map((cat) => (
-                          <button
-                            key={cat.name}
-                            type="button"
-                            role="menuitem"
-                            className="menubar-menu-item"
-                            onClick={() => runAndClose(() => onSelectFolder(cat.name))}
-                          >
-                            <span className="menubar-menu-item-label">{cat.name}</span>
-                            <span className="menubar-menu-sub">{cat.count} 项</span>
-                          </button>
                         ))}
-                    </>
-                  )}
+                      </>
+                    )}
 
-                  <div className="menubar-menu-divider" role="separator" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="menubar-menu-item"
-                    onClick={() => runAndClose(() => onMinimizeWindow('finder'))}
-                  >
-                    <span className="menubar-menu-item-label">隐藏 服务中枢</span>
-                    <kbd className="menubar-menu-kbd">⌘H</kbd>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="menubar-menu-item"
-                    onClick={() => runAndClose(() => onCloseWindow('finder'))}
-                  >
-                    <span className="menubar-menu-item-label">关闭 服务中枢</span>
-                    <kbd className="menubar-menu-kbd">⌘W</kbd>
-                  </button>
-                </>
-              )}
-
-              {activeAppId === 'terminal' && (
-                <>
-                  <div className="menubar-menu-section">快速复制连接命令</div>
-                  {terminalHosts.map((s) => (
+                    <div className="menubar-menu-divider" role="separator" />
                     <button
-                      key={s.id}
                       type="button"
                       role="menuitem"
                       className="menubar-menu-item"
-                      onClick={() =>
-                        runAndClose(() =>
-                          onCopy(accessCommand(s) ?? s.host ?? s.name, s.name),
-                        )
-                      }
+                      onClick={() => runAndClose(() => onMinimizeWindow('radar'))}
                     >
-                      <span className="menubar-menu-icon" aria-hidden="true">
-                        <ServiceIcon site={s} size={13} />
-                      </span>
-                      <span className="menubar-menu-item-label">{s.name}</span>
-                      <span className="menubar-menu-sub">{s.host ?? ''}</span>
+                      <span className="menubar-menu-item-label">隐藏 连通雷达</span>
+                      <kbd className="menubar-menu-kbd">⌘H</kbd>
                     </button>
-                  ))}
-
-                  <div className="menubar-menu-divider" role="separator" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="menubar-menu-item"
-                    onClick={() => runAndClose(() => onMinimizeWindow('terminal'))}
-                  >
-                    <span className="menubar-menu-item-label">隐藏 终端控制台</span>
-                    <kbd className="menubar-menu-kbd">⌘H</kbd>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="menubar-menu-item"
-                    onClick={() => runAndClose(() => onCloseWindow('terminal'))}
-                  >
-                    <span className="menubar-menu-item-label">关闭 终端控制台</span>
-                    <kbd className="menubar-menu-kbd">⌘W</kbd>
-                  </button>
-                </>
-              )}
-
-              {activeAppId === 'desktop' && (
-                <>
-                  <div className="menubar-menu-section">常用快捷服务</div>
-                  {pinnedSites.slice(0, 5).map((s) => (
-                    <a
-                      key={s.id}
+                    <button
+                      type="button"
                       role="menuitem"
                       className="menubar-menu-item"
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setOpenMenu('none')}
+                      onClick={() => runAndClose(() => onCloseWindow('radar'))}
                     >
-                      <span className="menubar-menu-icon" aria-hidden="true">
-                        <ServiceIcon site={s} size={13} />
-                      </span>
-                      <span className="menubar-menu-item-label">{s.name}</span>
-                      <span className="menubar-menu-sub">{formatEndpoint(s)}</span>
-                    </a>
-                  ))}
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="menubar-menu-item"
-                    onClick={() => runAndClose(onShowAllFinder)}
-                  >
-                    <span className="menubar-menu-item-label">打开服务中枢</span>
-                  </button>
+                      <span className="menubar-menu-item-label">关闭 连通雷达</span>
+                      <kbd className="menubar-menu-kbd">⌘W</kbd>
+                    </button>
+                  </>
+                )}
 
-                  <div className="menubar-menu-divider" role="separator" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="menubar-menu-item"
-                    onClick={() => runAndClose(onArrangeWindows)}
-                  >
-                    <span className="menubar-menu-item-label">整理桌面窗口</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="menubar-menu-item"
-                    onClick={() => runAndClose(() => onOpenWindow('radar'))}
-                  >
-                    <span className="menubar-menu-item-label">打开连通雷达</span>
-                  </button>
-                </>
-              )}
-            </div>
-          )}
+                {activeAppId === 'finder' && (
+                  <>
+                    {finderPreview.mode === 'items' && finderSidebar.kind === 'category' ? (
+                      <>
+                        <div className="menubar-menu-section">
+                          {finderSidebar.name}
+                          {finderPreview.total > finderPreview.items.length
+                            ? `（前 ${finderPreview.items.length} / ${finderPreview.total} 项）`
+                            : `（${finderPreview.total} 项）`}
+                        </div>
+                        {finderPreview.items.map((s) =>
+                          s.type === 'link' && s.url ? (
+                            <a
+                              key={s.id}
+                              role="menuitem"
+                              className="menubar-menu-item"
+                              href={s.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setOpenMenu('none')}
+                            >
+                              <span className="menubar-menu-icon" aria-hidden="true">
+                                <ServiceIcon site={s} size={13} />
+                              </span>
+                              <span className="menubar-menu-item-label">{s.name}</span>
+                              <span className="menubar-menu-sub">{formatEndpoint(s)}</span>
+                            </a>
+                          ) : (
+                            <button
+                              key={s.id}
+                              type="button"
+                              role="menuitem"
+                              className="menubar-menu-item"
+                              onClick={() =>
+                                runAndClose(() =>
+                                  onCopy(accessCommand(s) ?? s.host ?? s.name, s.name),
+                                )
+                              }
+                            >
+                              <span className="menubar-menu-icon" aria-hidden="true">
+                                <ServiceIcon site={s} size={13} />
+                              </span>
+                              <span className="menubar-menu-item-label">{s.name}</span>
+                              <span className="menubar-menu-sub">{s.host ?? '复制命令'}</span>
+                            </button>
+                          ),
+                        )}
+                        <div className="menubar-menu-divider" role="separator" />
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="menubar-menu-item"
+                          onClick={() => runAndClose(onShowAllFinder)}
+                        >
+                          <span className="menubar-menu-item-label">查看全部服务节点</span>
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <div className="menubar-menu-section">服务目录</div>
+                        {finderPreview.mode === 'categories' &&
+                          finderPreview.categories.slice(0, 7).map((cat) => (
+                            <button
+                              key={cat.name}
+                              type="button"
+                              role="menuitem"
+                              className="menubar-menu-item"
+                              onClick={() => runAndClose(() => onSelectFolder(cat.name))}
+                            >
+                              <span className="menubar-menu-item-label">{cat.name}</span>
+                              <span className="menubar-menu-sub">{cat.count} 项</span>
+                            </button>
+                          ))}
+                      </>
+                    )}
+
+                    <div className="menubar-menu-divider" role="separator" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="menubar-menu-item"
+                      onClick={() => runAndClose(() => onMinimizeWindow('finder'))}
+                    >
+                      <span className="menubar-menu-item-label">隐藏 服务中枢</span>
+                      <kbd className="menubar-menu-kbd">⌘H</kbd>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="menubar-menu-item"
+                      onClick={() => runAndClose(() => onCloseWindow('finder'))}
+                    >
+                      <span className="menubar-menu-item-label">关闭 服务中枢</span>
+                      <kbd className="menubar-menu-kbd">⌘W</kbd>
+                    </button>
+                  </>
+                )}
+
+                {activeAppId === 'terminal' && (
+                  <>
+                    <div className="menubar-menu-section">快速复制连接命令</div>
+                    {terminalHosts.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        role="menuitem"
+                        className="menubar-menu-item"
+                        onClick={() =>
+                          runAndClose(() =>
+                            onCopy(accessCommand(s) ?? s.host ?? s.name, s.name),
+                          )
+                        }
+                      >
+                        <span className="menubar-menu-icon" aria-hidden="true">
+                          <ServiceIcon site={s} size={13} />
+                        </span>
+                        <span className="menubar-menu-item-label">{s.name}</span>
+                        <span className="menubar-menu-sub">{s.host ?? ''}</span>
+                      </button>
+                    ))}
+
+                    <div className="menubar-menu-divider" role="separator" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="menubar-menu-item"
+                      onClick={() => runAndClose(() => onMinimizeWindow('terminal'))}
+                    >
+                      <span className="menubar-menu-item-label">隐藏 终端控制台</span>
+                      <kbd className="menubar-menu-kbd">⌘H</kbd>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="menubar-menu-item"
+                      onClick={() => runAndClose(() => onCloseWindow('terminal'))}
+                    >
+                      <span className="menubar-menu-item-label">关闭 终端控制台</span>
+                      <kbd className="menubar-menu-kbd">⌘W</kbd>
+                    </button>
+                  </>
+                )}
+
+                {activeAppId === 'desktop' && (
+                  <>
+                    <div className="menubar-menu-section">常用快捷服务</div>
+                    {pinnedSites.slice(0, 5).map((s) => (
+                      <a
+                        key={s.id}
+                        role="menuitem"
+                        className="menubar-menu-item"
+                        href={s.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setOpenMenu('none')}
+                      >
+                        <span className="menubar-menu-icon" aria-hidden="true">
+                          <ServiceIcon site={s} size={13} />
+                        </span>
+                        <span className="menubar-menu-item-label">{s.name}</span>
+                        <span className="menubar-menu-sub">{formatEndpoint(s)}</span>
+                      </a>
+                    ))}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="menubar-menu-item"
+                      onClick={() => runAndClose(onShowAllFinder)}
+                    >
+                      <span className="menubar-menu-item-label">打开服务中枢</span>
+                    </button>
+
+                    <div className="menubar-menu-divider" role="separator" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="menubar-menu-item"
+                      onClick={() => runAndClose(onArrangeWindows)}
+                    >
+                      <span className="menubar-menu-item-label">整理桌面窗口</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="menubar-menu-item"
+                      onClick={() => runAndClose(() => onOpenWindow('radar'))}
+                    >
+                      <span className="menubar-menu-item-label">打开连通雷达</span>
+                    </button>
+                  </>
+                )}
+              </>
+            )
+            return uiStyle === 'glass' ? (
+              <GlassCard
+                optics={GLASS_POPOVER_OPTICS}
+                tint={0.56}
+                blur={10}
+                role="menu"
+                aria-label={`${activeAppName} 菜单`}
+                className="menubar-dropdown menubar-app-dropdown menubar-glass-dropdown rounded-[18px]"
+              >
+                {appMenuBody}
+              </GlassCard>
+            ) : (
+              <div
+                className="menubar-dropdown menubar-app-dropdown"
+                role="menu"
+                aria-label={`${activeAppName} 菜单`}
+              >
+                {appMenuBody}
+              </div>
+            )
+          })()}
         </div>
 
         <button type="button" className="menubar-item" onClick={onArrangeWindows}>
@@ -682,7 +827,7 @@ export function MenuBar({
             </svg>
           </button>
 
-          {openMenu === 'siri' && <SiriSearch onClose={() => setOpenMenu('none')} />}
+          {openMenu === 'siri' && <SiriSearch uiStyle={uiStyle} onClose={() => setOpenMenu('none')} />}
         </div>
 
         <button
@@ -755,7 +900,7 @@ export function MenuBar({
             <LiveClock format="hm" className="menubar-clock-time" />
           </button>
 
-          {openMenu === 'clock' && <ClockCenter />}
+          {openMenu === 'clock' && <ClockCenter uiStyle={uiStyle} />}
         </div>
       </div>
     </header>

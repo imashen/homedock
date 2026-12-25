@@ -78,7 +78,7 @@ export function FinderWindow({
   })
   const [localQuery, setLocalQuery] = useState('')
   const [copiedId, setCopiedId] = useState<string | null>(null)
-  const copyTimer = useRef<number | undefined>()
+  const copyTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     try {

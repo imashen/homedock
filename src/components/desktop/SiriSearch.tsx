@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { onGlassPointerMove } from '../../utils/glassSpecular'
+import type { UiStyle } from '../../types'
+import { GLASS_POPOVER_OPTICS } from '../glassPresets'
+import { GlassButton, GlassCard } from '../liquid-glass'
 
 interface SiriSearchProps {
+  uiStyle: UiStyle
   onClose: () => void
 }
 
@@ -122,7 +125,7 @@ function saveRecentQuery(q: string): string[] {
   return next
 }
 
-export function SiriSearch({ onClose }: SiriSearchProps) {
+export function SiriSearch({ uiStyle, onClose }: SiriSearchProps) {
   const [engineId, setEngineId] = useState<EngineId>(readEngine)
   const [engineOpen, setEngineOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -163,6 +166,65 @@ export function SiriSearch({ onClose }: SiriSearchProps) {
 
   const chips = recent.length > 0 ? recent : QUICK_HINTS
 
+  const formContent = (
+    <>
+      <button
+        type="button"
+        className={`siri-engine-btn${engineOpen ? ' is-open' : ''}`}
+        onClick={() => setEngineOpen((prev) => !prev)}
+        aria-haspopup="listbox"
+        aria-expanded={engineOpen}
+        aria-label={`切换搜索引擎（当前 ${engine.label}）`}
+        title="切换搜索引擎"
+      >
+        {engine.icon}
+        <svg className="siri-engine-caret" width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 4.5 6 7.5 9 4.5" />
+        </svg>
+      </button>
+
+      <input
+        ref={inputRef}
+        type="text"
+        className="siri-search-input"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={`使用 ${engine.label} 搜索网页…`}
+        spellCheck={false}
+      />
+
+      <button
+        type="submit"
+        className="siri-submit-btn"
+        disabled={!query.trim()}
+        aria-label={`前往 ${engine.label} 搜索`}
+        title={`在新窗口打开 ${engine.label} 搜索`}
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12" />
+          <polyline points="12 5 19 12 12 19" />
+        </svg>
+      </button>
+    </>
+  )
+
+  const engineOptions = SEARCH_ENGINES.map((item) => {
+    const active = item.id === engine.id
+    return (
+      <button
+        key={item.id}
+        type="button"
+        role="option"
+        aria-selected={active}
+        className={`siri-engine-option${active ? ' is-active' : ''}`}
+        onClick={() => selectEngine(item.id)}
+      >
+        <span className="siri-engine-option-icon">{item.icon}</span>
+        <span>{item.label}</span>
+      </button>
+    )
+  })
+
   return (
     <div
       className="siri-search"
@@ -170,89 +232,64 @@ export function SiriSearch({ onClose }: SiriSearchProps) {
       aria-label="网页搜索"
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <form
-        className="siri-search-shell glass-surface"
-        onSubmit={handleSubmit}
-        onPointerMove={onGlassPointerMove}
-      >
-        <button
-          type="button"
-          className={`siri-engine-btn${engineOpen ? ' is-open' : ''}`}
-          onClick={() => setEngineOpen((prev) => !prev)}
-          aria-haspopup="listbox"
-          aria-expanded={engineOpen}
-          aria-label={`切换搜索引擎（当前 ${engine.label}）`}
-          title="切换搜索引擎"
-        >
-          {engine.icon}
-          <svg className="siri-engine-caret" width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 4.5 6 7.5 9 4.5" />
-          </svg>
-        </button>
-
-        <input
-          ref={inputRef}
-          type="text"
-          className="siri-search-input"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={`使用 ${engine.label} 搜索网页…`}
-          spellCheck={false}
-        />
-
-        <button
-          type="submit"
-          className="siri-submit-btn"
-          disabled={!query.trim()}
-          aria-label={`前往 ${engine.label} 搜索`}
-          title={`在新窗口打开 ${engine.label} 搜索`}
-        >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="5" y1="12" x2="19" y2="12" />
-            <polyline points="12 5 19 12 12 19" />
-          </svg>
-        </button>
-      </form>
-
-      {engineOpen && (
-        <div
-          className="siri-engine-menu glass-surface"
-          role="listbox"
-          aria-label="选择搜索引擎"
-          onPointerMove={onGlassPointerMove}
-        >
-          {SEARCH_ENGINES.map((item) => {
-            const active = item.id === engine.id
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="option"
-                aria-selected={active}
-                className={`siri-engine-option${active ? ' is-active' : ''}`}
-                onClick={() => selectEngine(item.id)}
-              >
-                <span className="siri-engine-option-icon">{item.icon}</span>
-                <span>{item.label}</span>
-              </button>
-            )
-          })}
-        </div>
+      {uiStyle === 'glass' ? (
+        <GlassCard optics={GLASS_POPOVER_OPTICS} tint={0.44} blur={7} className="siri-glass-shell rounded-full">
+          <form className="siri-search-form" onSubmit={handleSubmit}>
+            {formContent}
+          </form>
+        </GlassCard>
+      ) : (
+        <form className="siri-search-shell" onSubmit={handleSubmit}>
+          {formContent}
+        </form>
       )}
+
+      {engineOpen &&
+        (uiStyle === 'glass' ? (
+          <GlassCard
+            optics={GLASS_POPOVER_OPTICS}
+            tint={0.58}
+            blur={10}
+            className="siri-glass-menu rounded-[20px]"
+            role="listbox"
+            aria-label="选择搜索引擎"
+          >
+            {engineOptions}
+          </GlassCard>
+        ) : (
+          <div
+            className="siri-engine-menu"
+            role="listbox"
+            aria-label="选择搜索引擎"
+          >
+            {engineOptions}
+          </div>
+        ))}
 
       <div className="siri-search-footer">
         <div className="siri-chips">
-          {chips.map((term) => (
-            <button
-              key={term}
-              type="button"
-              className="siri-chip glass-surface"
-              onClick={() => launchSearch(term)}
-              onPointerMove={onGlassPointerMove}
-            >
-              {term}
-            </button>
-          ))}
+          {chips.map((term) =>
+            uiStyle === 'glass' ? (
+              <GlassButton
+                key={term}
+                size="sm"
+                tint={0.28}
+                className="siri-glass-chip h-7 px-3 text-[11.5px] font-medium"
+                onClick={() => launchSearch(term)}
+              >
+                {term}
+              </GlassButton>
+            ) : (
+              <button
+                key={term}
+                type="button"
+                className="siri-chip"
+                onClick={() => launchSearch(term)}
+              >
+                {term}
+              </button>
+            ),
+          )}
         </div>
         <span className="siri-hint">↵ 新窗口打开 {engine.label}</span>
       </div>

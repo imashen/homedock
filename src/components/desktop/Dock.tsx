@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, type PointerEvent } from 'react'
-import type { SiteMeta, WindowGeometry, WindowId } from '../../types'
+import type { SiteMeta, UiStyle, WindowGeometry, WindowId } from '../../types'
+import { GLASS_DOCK_PROPS } from '../glassPresets'
 import { IndexIcon } from '../IndexIcon'
+import { GlassLayer } from '../liquid-glass'
 import { ServiceIcon } from '../ServiceIcon'
 
 interface DockProps {
+  uiStyle: UiStyle
   windows: Record<WindowId, WindowGeometry>
   pinnedSites: SiteMeta[]
   onToggleWindow: (id: WindowId) => void
@@ -16,6 +19,7 @@ const MAX_SCALE_DELTA = 0.24
 const DAMPING_SPEED = 22
 
 export function Dock({
+  uiStyle,
   windows,
   pinnedSites,
   onToggleWindow,
@@ -157,11 +161,13 @@ export function Dock({
     <nav className="mac-dock-wrap" aria-label="程序坞">
       <div
         ref={dockRef}
+        data-glass-host={uiStyle === 'glass' ? '' : undefined}
         className="mac-dock"
         onPointerEnter={handlePointerEnter}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
       >
+        {uiStyle === 'glass' && <GlassLayer {...GLASS_DOCK_PROPS} />}
         <div
           ref={(el) => {
             slotRefs.current[0] = el

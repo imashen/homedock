@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { accessCommand, formatEndpoint } from '../../config'
 import { useReachability, type ProbeResult } from '../../hooks/useReachability'
 import type { DashboardMeta, FilterMode, Scope, SiteMeta, UiStyle } from '../../types'
+import { GLASS_MOBILE_BAR_PROPS, GLASS_MOBILE_CARD_OPTICS } from '../glassPresets'
 import { IndexIcon } from '../IndexIcon'
+import { GlassButton, GlassCard, GlassLayer } from '../liquid-glass'
 import { LiveClock } from '../LiveClock'
 import { ServiceIcon } from '../ServiceIcon'
 import { StyleIcon } from '../StyleIcon'
@@ -346,10 +348,23 @@ export function MobileOS({
 
       {(tab === 'home' || tab === 'browse') && (
         <div className="mob-search-wrap">
-          <button type="button" className="mob-search-pill" onClick={onOpenPalette}>
-            <IndexIcon size={15} />
-            <span>检索服务索引：名称、IP 或端口…</span>
-          </button>
+          {uiStyle === 'glass' ? (
+            <GlassButton
+              tint={0.3}
+              size="md"
+              pull={false}
+              onClick={onOpenPalette}
+              className="mob-glass-search w-full h-10 !justify-start !px-3.5 rounded-full text-[13px] font-normal"
+            >
+              <IndexIcon size={15} />
+              <span>检索服务索引：名称、IP 或端口…</span>
+            </GlassButton>
+          ) : (
+            <button type="button" className="mob-search-pill" onClick={onOpenPalette}>
+              <IndexIcon size={15} />
+              <span>检索服务索引：名称、IP 或端口…</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -368,35 +383,54 @@ export function MobileOS({
         {/* TAB 1: 主页 Launcher */}
         {!loading && !error && tab === 'home' && (
           <div className="mob-stack mob-tab-stage" key="tab-home">
-            <section className="mob-bento-card" aria-label="状态概览">
-              <div>
-                <div className="mob-bento-clock">
-                  <LiveClock format="time" />
-                </div>
-                <div className="mob-bento-date">
-                  <LiveClock format="date" />
-                </div>
-              </div>
+            {(() => {
+              const bentoHomeContent = (
+                <>
+                  <div>
+                    <div className="mob-bento-clock">
+                      <LiveClock format="time" />
+                    </div>
+                    <div className="mob-bento-date">
+                      <LiveClock format="date" />
+                    </div>
+                  </div>
 
-              <div className="mob-bento-metrics">
-                <div>
-                  <strong>{stats.total}</strong>
-                  <span>节点</span>
-                </div>
-                <div>
-                  <strong className="is-online">{stats.online}</strong>
-                  <span>配置在线</span>
-                </div>
-                <div>
-                  <strong>{stats.internal}</strong>
-                  <span>内网</span>
-                </div>
-                <div>
-                  <strong>{stats.external}</strong>
-                  <span>外网</span>
-                </div>
-              </div>
-            </section>
+                  <div className="mob-bento-metrics">
+                    <div>
+                      <strong>{stats.total}</strong>
+                      <span>节点</span>
+                    </div>
+                    <div>
+                      <strong className="is-online">{stats.online}</strong>
+                      <span>配置在线</span>
+                    </div>
+                    <div>
+                      <strong>{stats.internal}</strong>
+                      <span>内网</span>
+                    </div>
+                    <div>
+                      <strong>{stats.external}</strong>
+                      <span>外网</span>
+                    </div>
+                  </div>
+                </>
+              )
+              return uiStyle === 'glass' ? (
+                <GlassCard
+                  tint={0.48}
+                  blur={7}
+                  optics={GLASS_MOBILE_CARD_OPTICS}
+                  className="mob-bento-card mob-glass-card rounded-[20px]"
+                  aria-label="状态概览"
+                >
+                  {bentoHomeContent}
+                </GlassCard>
+              ) : (
+                <section className="mob-bento-card" aria-label="状态概览">
+                  {bentoHomeContent}
+                </section>
+              )
+            })()}
 
             {favoriteSites.length > 0 && (
               <section className="mob-section" aria-label="我的收藏">
@@ -587,101 +621,135 @@ export function MobileOS({
         {/* TAB 4: 系统信息与连通检测 */}
         {!loading && !error && tab === 'system' && (
           <div className="mob-stack mob-tab-stage" key="tab-system">
-            <section className="mob-bento-card">
-              <div className="mob-section-head">
-                <h2>HomeDock OS</h2>
-                <span className="mob-sec-badge is-authed">纯静态部署</span>
-              </div>
-              <p className="mob-vault-desc">{meta.description}</p>
-            </section>
-
-            <section className="mob-bento-card mob-probe-card" aria-label="连通检测">
-              <div className="mob-section-head">
-                <h2>连通检测</h2>
-                <button
-                  type="button"
-                  className="mob-probe-btn"
-                  onClick={reach.run}
-                  disabled={reach.running || reach.targets.length === 0}
-                >
-                  {reach.running ? '检测中…' : reach.lastRun ? '重新检测' : '开始检测'}
-                </button>
-              </div>
-
-              <p className="mob-probe-status" role="status">
-                {reach.targets.length === 0
-                  ? '当前没有可检测的服务。'
-                  : reach.running
-                    ? '正在检测服务连通性…'
-                    : reach.lastRun
-                      ? `上次检测 ${PROBE_TIME_FORMAT.format(reach.lastRun)}`
-                      : `${reach.targets.length} 个网页服务等待手动检测。`}
-              </p>
-
-              {(reach.running || reach.lastRun) && (
-                <div className="mob-probe-summary">
-                  <span>可达 <strong className="is-up">{probeSummary.up}</strong></span>
-                  <span>不可达 <strong className="is-down">{probeSummary.down}</strong></span>
-                  <span>已拦截 <strong>{probeSummary.blocked}</strong></span>
-                  <span>
-                    平均延迟{' '}
-                    <strong>{probeSummary.avgLatency !== null ? `${probeSummary.avgLatency}ms` : '—'}</strong>
-                  </span>
+            {uiStyle === 'glass' ? (
+              <GlassCard
+                tint={0.48}
+                blur={7}
+                optics={GLASS_MOBILE_CARD_OPTICS}
+                className="mob-bento-card mob-glass-card rounded-[20px]"
+              >
+                <div className="mob-section-head">
+                  <h2>HomeDock OS</h2>
+                  <span className="mob-sec-badge is-authed">纯静态部署</span>
                 </div>
-              )}
+                <p className="mob-vault-desc">{meta.description}</p>
+              </GlassCard>
+            ) : (
+              <section className="mob-bento-card">
+                <div className="mob-section-head">
+                  <h2>HomeDock OS</h2>
+                  <span className="mob-sec-badge is-authed">纯静态部署</span>
+                </div>
+                <p className="mob-vault-desc">{meta.description}</p>
+              </section>
+            )}
 
-              {sortedProbeTargets.length > 0 && (
-                <div className="mob-probe-list">
-                  {sortedProbeTargets.map((site) => {
-                    const res = reach.results[site.id]
-                    const state = res?.state ?? 'pending'
-                    const latency = res?.latency ?? 0
-                    const scale = Math.min(latency, 1500) / 1500
-                    return (
-                      <a
-                        key={site.id}
-                        className="radar-row"
-                        href={site.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <span className="radar-row-id">
-                          <span className="radar-row-icon">
-                            <ServiceIcon site={site} size={14} />
-                          </span>
-                          <span className="radar-row-name">{site.name}</span>
-                        </span>
+            {(() => {
+              const probeCardBody = (
+                <>
+                  <div className="mob-section-head">
+                    <h2>连通检测</h2>
+                    <button
+                      type="button"
+                      className="mob-probe-btn"
+                      onClick={reach.run}
+                      disabled={reach.running || reach.targets.length === 0}
+                    >
+                      {reach.running ? '检测中…' : reach.lastRun ? '重新检测' : '开始检测'}
+                    </button>
+                  </div>
 
-                        <span className="radar-row-state">
-                          {state === 'up' && (
-                            <>
-                              <span className="radar-latency">{latency}ms</span>
-                              <span className="radar-bar-track" aria-hidden="true">
-                                <span
-                                  className="radar-bar"
-                                  style={{ transform: `scaleX(${Math.max(0.06, scale)})` }}
-                                />
+                  <p className="mob-probe-status" role="status">
+                    {reach.targets.length === 0
+                      ? '当前没有可检测的服务。'
+                      : reach.running
+                        ? '正在检测服务连通性…'
+                        : reach.lastRun
+                          ? `上次检测 ${PROBE_TIME_FORMAT.format(reach.lastRun)}`
+                          : `${reach.targets.length} 个网页服务等待手动检测。`}
+                  </p>
+
+                  {(reach.running || reach.lastRun) && (
+                    <div className="mob-probe-summary">
+                      <span>可达 <strong className="is-up">{probeSummary.up}</strong></span>
+                      <span>不可达 <strong className="is-down">{probeSummary.down}</strong></span>
+                      <span>已拦截 <strong>{probeSummary.blocked}</strong></span>
+                      <span>
+                        平均延迟{' '}
+                        <strong>{probeSummary.avgLatency !== null ? `${probeSummary.avgLatency}ms` : '—'}</strong>
+                      </span>
+                    </div>
+                  )}
+
+                  {sortedProbeTargets.length > 0 && (
+                    <div className="mob-probe-list">
+                      {sortedProbeTargets.map((site) => {
+                        const res = reach.results[site.id]
+                        const state = res?.state ?? 'pending'
+                        const latency = res?.latency ?? 0
+                        const scale = Math.min(latency, 1500) / 1500
+                        return (
+                          <a
+                            key={site.id}
+                            className="radar-row"
+                            href={site.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <span className="radar-row-id">
+                              <span className="radar-row-icon">
+                                <ServiceIcon site={site} size={14} />
                               </span>
-                            </>
-                          )}
-                          {state === 'down' && <span className="radar-badge is-down">不可达</span>}
-                          {state === 'blocked' && (
-                            <span className="radar-badge is-blocked">混合内容</span>
-                          )}
-                          {state === 'pending' && (
-                            <span className="radar-pending-dot" aria-label="探测中" />
-                          )}
-                        </span>
-                      </a>
-                    )
-                  })}
-                </div>
-              )}
+                              <span className="radar-row-name">{site.name}</span>
+                            </span>
 
-              <p className="mob-probe-disclaimer">
-                自签名证书的 HTTPS 服务、公网页面访问内网地址都可能被浏览器拦截，显示为不可达；SSH/RDP 端口无法从浏览器探测。
-              </p>
-            </section>
+                            <span className="radar-row-state">
+                              {state === 'up' && (
+                                <>
+                                  <span className="radar-latency">{latency}ms</span>
+                                  <span className="radar-bar-track" aria-hidden="true">
+                                    <span
+                                      className="radar-bar"
+                                      style={{ transform: `scaleX(${Math.max(0.06, scale)})` }}
+                                    />
+                                  </span>
+                                </>
+                              )}
+                              {state === 'down' && <span className="radar-badge is-down">不可达</span>}
+                              {state === 'blocked' && (
+                                <span className="radar-badge is-blocked">混合内容</span>
+                              )}
+                              {state === 'pending' && (
+                                <span className="radar-pending-dot" aria-label="探测中" />
+                              )}
+                            </span>
+                          </a>
+                        )
+                      })}
+                    </div>
+                  )}
+
+                  <p className="mob-probe-disclaimer">
+                    自签名证书的 HTTPS 服务、公网页面访问内网地址都可能被浏览器拦截，显示为不可达；SSH/RDP 端口无法从浏览器探测。
+                  </p>
+                </>
+              )
+              return uiStyle === 'glass' ? (
+                <GlassCard
+                  tint={0.48}
+                  blur={7}
+                  optics={GLASS_MOBILE_CARD_OPTICS}
+                  className="mob-bento-card mob-glass-card mob-probe-card rounded-[20px]"
+                  aria-label="连通检测"
+                >
+                  {probeCardBody}
+                </GlassCard>
+              ) : (
+                <section className="mob-bento-card mob-probe-card" aria-label="连通检测">
+                  {probeCardBody}
+                </section>
+              )
+            })()}
 
             <section className="mob-inset-list">
               <button type="button" className="mob-list-row" onClick={onReload} disabled={reloading}>
@@ -746,7 +814,12 @@ export function MobileOS({
         )}
       </main>
 
-      <nav className="mob-tabbar" aria-label="底部导航">
+      <nav
+        data-glass-host={uiStyle === 'glass' ? '' : undefined}
+        className="mob-tabbar"
+        aria-label="底部导航"
+      >
+        {uiStyle === 'glass' && <GlassLayer {...GLASS_MOBILE_BAR_PROPS} />}
         <span
           className="mob-tab-indicator"
           style={{ transform: `translateX(${tabIdx * 100}%)` }}

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { onGlassPointerMove } from '../../utils/glassSpecular'
+import type { UiStyle } from '../../types'
+import { GLASS_POPOVER_OPTICS } from '../glassPresets'
+import { GlassCard } from '../liquid-glass'
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六']
 
@@ -120,7 +122,7 @@ function buildMonthGrid(year: number, month: number, today: Date): CalendarCell[
   return cells
 }
 
-export function ClockCenter() {
+export function ClockCenter({ uiStyle }: { uiStyle: UiStyle }) {
   const [now, setNow] = useState(() => new Date())
   const [viewMonth, setViewMonth] = useState(() => ({
     year: now.getFullYear(),
@@ -168,6 +170,88 @@ export function ClockCenter() {
   const isViewingCurrentMonth =
     viewMonth.year === now.getFullYear() && viewMonth.month === now.getMonth()
 
+  const heroBody = (
+    <>
+      <div className="clk-hero-top">
+        <div className="clk-time-large">{timeStr}</div>
+        {lunarStr && <span className="clk-lunar-pill">{lunarStr}</span>}
+      </div>
+      <div className="clk-date-full">{fullDate}</div>
+      <div className="clk-meta-row">
+        <span>{tzStr}</span>
+        <span>第 {weekNum} 周 · {dayOfYear}/{totalDays} 天 ({yearPct}%)</span>
+      </div>
+      <div className="clk-progress-track" aria-hidden="true">
+        <div className="clk-progress-fill" style={{ width: `${yearPct}%` }} />
+      </div>
+    </>
+  )
+
+  const calendarBody = (
+    <>
+      <div className="clk-cal-head">
+        <span className="clk-cal-title">
+          {viewMonth.year}年 {viewMonth.month + 1}月
+        </span>
+        <div className="clk-cal-nav">
+          <button
+            type="button"
+            className="clk-nav-btn"
+            onClick={() => shiftMonth(-1)}
+            aria-label="上个月"
+            title="上个月"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            className={`clk-today-btn${isViewingCurrentMonth ? ' is-current' : ''}`}
+            onClick={jumpToday}
+          >
+            今天
+          </button>
+          <button
+            type="button"
+            className="clk-nav-btn"
+            onClick={() => shiftMonth(1)}
+            aria-label="下个月"
+            title="下个月"
+          >
+            ›
+          </button>
+        </div>
+      </div>
+
+      <div className="clk-cal-weekdays">
+        {WEEKDAYS.map((w) => (
+          <span key={w}>{w}</span>
+        ))}
+      </div>
+
+      <div className="clk-cal-grid">
+        {cells.map((cell) => (
+          <span
+            key={cell.key}
+            className={`clk-cal-day${cell.outside ? ' is-outside' : ''}${cell.isToday ? ' is-today' : ''}`}
+          >
+            {cell.day}
+          </span>
+        ))}
+      </div>
+    </>
+  )
+
+  const worldBody = WORLD_CITIES.map((city) => {
+    const info = formatWorldTime(now, city.timeZone)
+    return (
+      <div key={city.timeZone} className="clk-world-item">
+        <div className="clk-world-city">{city.label}</div>
+        <div className="clk-world-time">{info.time}</div>
+        <div className="clk-world-rel">{info.rel}</div>
+      </div>
+    )
+  })
+
   return (
     <div
       className="clock-center"
@@ -175,88 +259,25 @@ export function ClockCenter() {
       aria-label="日期与时间"
       onPointerDown={(e) => e.stopPropagation()}
     >
-      {/* Card 1: Live Ticking Clock + Lunar + Year Progress */}
-      <div className="clk-card glass-surface clk-hero-card" onPointerMove={onGlassPointerMove}>
-        <div className="clk-hero-top">
-          <div className="clk-time-large">{timeStr}</div>
-          {lunarStr && <span className="clk-lunar-pill">{lunarStr}</span>}
-        </div>
-        <div className="clk-date-full">{fullDate}</div>
-        <div className="clk-meta-row">
-          <span>{tzStr}</span>
-          <span>第 {weekNum} 周 · {dayOfYear}/{totalDays} 天 ({yearPct}%)</span>
-        </div>
-        <div className="clk-progress-track" aria-hidden="true">
-          <div className="clk-progress-fill" style={{ width: `${yearPct}%` }} />
-        </div>
-      </div>
-
-      {/* Card 2: Interactive Monthly Calendar */}
-      <div className="clk-card glass-surface clk-calendar-card" onPointerMove={onGlassPointerMove}>
-        <div className="clk-cal-head">
-          <span className="clk-cal-title">
-            {viewMonth.year}年 {viewMonth.month + 1}月
-          </span>
-          <div className="clk-cal-nav">
-            <button
-              type="button"
-              className="clk-nav-btn"
-              onClick={() => shiftMonth(-1)}
-              aria-label="上个月"
-              title="上个月"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              className={`clk-today-btn${isViewingCurrentMonth ? ' is-current' : ''}`}
-              onClick={jumpToday}
-            >
-              今天
-            </button>
-            <button
-              type="button"
-              className="clk-nav-btn"
-              onClick={() => shiftMonth(1)}
-              aria-label="下个月"
-              title="下个月"
-            >
-              ›
-            </button>
-          </div>
-        </div>
-
-        <div className="clk-cal-weekdays">
-          {WEEKDAYS.map((w) => (
-            <span key={w}>{w}</span>
-          ))}
-        </div>
-
-        <div className="clk-cal-grid">
-          {cells.map((cell) => (
-            <span
-              key={cell.key}
-              className={`clk-cal-day${cell.outside ? ' is-outside' : ''}${cell.isToday ? ' is-today' : ''}`}
-            >
-              {cell.day}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Card 3: World Clock Strip */}
-      <div className="clk-card glass-surface clk-world-card" onPointerMove={onGlassPointerMove}>
-        {WORLD_CITIES.map((city) => {
-          const info = formatWorldTime(now, city.timeZone)
-          return (
-            <div key={city.timeZone} className="clk-world-item">
-              <div className="clk-world-city">{city.label}</div>
-              <div className="clk-world-time">{info.time}</div>
-              <div className="clk-world-rel">{info.rel}</div>
-            </div>
-          )
-        })}
-      </div>
+      {uiStyle === 'glass' ? (
+        <>
+          <GlassCard tint={0.48} blur={8} optics={GLASS_POPOVER_OPTICS} className="clk-glass-card clk-hero-card rounded-[22px] p-3">
+            {heroBody}
+          </GlassCard>
+          <GlassCard tint={0.48} blur={8} optics={GLASS_POPOVER_OPTICS} className="clk-glass-card clk-calendar-card rounded-[22px] p-3">
+            {calendarBody}
+          </GlassCard>
+          <GlassCard tint={0.48} blur={8} optics={GLASS_POPOVER_OPTICS} className="clk-glass-card clk-world-card rounded-[22px] p-3">
+            {worldBody}
+          </GlassCard>
+        </>
+      ) : (
+        <>
+          <div className="clk-card clk-hero-card">{heroBody}</div>
+          <div className="clk-card clk-calendar-card">{calendarBody}</div>
+          <div className="clk-card clk-world-card">{worldBody}</div>
+        </>
+      )}
     </div>
   )
 }
