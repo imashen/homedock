@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CommandPalette } from './components/CommandPalette'
+import { notifyGlassHosts } from './components/glassPresets'
 import { DesktopOS } from './components/desktop/DesktopOS'
 import { MobileOS } from './components/mobile/MobileOS'
 import { Toast } from './components/Toast'
@@ -164,7 +165,16 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-  }, [theme])
+    if (uiStyle !== 'glass') return
+    const raf = requestAnimationFrame(() => notifyGlassHosts())
+    const timer = window.setTimeout(() => notifyGlassHosts(), 120)
+    const settleTimer = window.setTimeout(() => notifyGlassHosts(), 350)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.clearTimeout(timer)
+      window.clearTimeout(settleTimer)
+    }
+  }, [theme, uiStyle])
 
   useEffect(() => {
     document.documentElement.dataset.style = uiStyle
@@ -290,6 +300,7 @@ export default function App() {
 
       <CommandPalette
         open={paletteOpen}
+        uiStyle={uiStyle}
         sites={sites}
         favoriteIds={favoriteIds}
         onToggleFavorite={toggleFavorite}

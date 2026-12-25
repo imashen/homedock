@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useReachability } from '../../hooks/useReachability'
 import type { DashboardMeta, FilterMode, SidebarFilter, SiteMeta, UiStyle, WindowGeometry, WindowId } from '../../types'
+import { notifyGlassHosts } from '../glassPresets'
 import { DesktopIcons } from './DesktopIcons'
 import { Dock } from './Dock'
 import { FinderWindow } from './FinderWindow'
@@ -145,7 +146,25 @@ export function DesktopOS({
     } catch {
       // ignore storage failure
     }
-  }, [brightness])
+    if (uiStyle !== 'glass') return
+    const raf = requestAnimationFrame(() => notifyGlassHosts())
+    return () => cancelAnimationFrame(raf)
+  }, [brightness, uiStyle])
+
+  useEffect(() => {
+    if (uiStyle !== 'glass') return
+    const raf = requestAnimationFrame(() => notifyGlassHosts())
+    return () => cancelAnimationFrame(raf)
+  }, [
+    uiStyle,
+    windows.finder.open,
+    windows.finder.minimized,
+    windows.terminal.open,
+    windows.terminal.minimized,
+    windows.radar.open,
+    windows.radar.minimized,
+    activeId,
+  ])
 
   useEffect(() => {
     if (
@@ -416,6 +435,7 @@ export function DesktopOS({
         <MacWindow
           title="服务中枢"
           subtitle={`Finder · ${finderSection}`}
+          uiStyle={uiStyle}
           geometry={windows.finder}
           isActive={activeId === 'finder'}
           minWidth={540}
@@ -448,6 +468,7 @@ export function DesktopOS({
           title="终端控制台"
           subtitle="SSH / RDP"
           variant="terminal"
+          uiStyle={uiStyle}
           geometry={windows.terminal}
           isActive={activeId === 'terminal'}
           minWidth={380}
@@ -465,6 +486,7 @@ export function DesktopOS({
         <MacWindow
           title="连通雷达"
           subtitle="Reachability"
+          uiStyle={uiStyle}
           geometry={windows.radar}
           isActive={activeId === 'radar'}
           minWidth={300}
@@ -481,6 +503,7 @@ export function DesktopOS({
       </main>
 
       <Dock
+        uiStyle={uiStyle}
         windows={windows}
         pinnedSites={pinnedSites}
         onToggleWindow={toggleWindowFromDock}
